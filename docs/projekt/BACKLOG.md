@@ -2,7 +2,7 @@
 
 Stand: 18.11.2026. **P0:** unverzichtbarer persönlicher Ablauf und Schutz vorhandener Daten. **P1:** vervollständigende Core-Pflege. **P2:** fachliche Erweiterungen. **P3:** Komfort. Innerhalb gleicher Priorität gilt die Reihenfolge unten unter Beachtung der Abhängigkeiten. Für bereits vorhandenen Code bedeutet die nächste Arbeit zunächst Abgleich/Abnahme, keine Neuimplementierung.
 
-Alle Einträge verlinken auf die angelegten GitLab-Issues; die stabilen US-/EPIC-IDs bleiben erhalten. Implementierungsstand und Prüfstatus werden getrennt. Keine Story wird auf Grundlage statischer Prüfung als geschlossen vorgeschlagen. UX-01 bis UX-03 sind ausschließlich [Entwurfsvorschläge](wiki/Wireframes.md#entwurfsvorschläge).
+Alle Einträge verlinken auf die angelegten GitLab-Issues; die stabilen US-/EPIC-IDs bleiben erhalten. Implementierungsstand und Prüfstatus werden getrennt. Keine Story wird auf Grundlage statischer Prüfung als geschlossen vorgeschlagen. UX-01 bis UX-03 sind ausschließlich [Entwurfsvorschläge](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/Wireframes#entwurfsvorschläge).
 
 | ID / Titel | Priorität | Core/Erweiterung | Vorgeschlagene Labels | Abhängigkeiten | Entwicklungsstand | Prüfstatus / späterer Issue-Status |
 |---|---|---|---|---|---|---|
@@ -23,4 +23,4 @@ Alle Einträge verlinken auf die angelegten GitLab-Issues; die stabilen US-/EPIC
 
 „Abhängigkeit“ umfasst fachliche Vorbedingungen und den Einstieg im Nutzerablauf, nicht automatisch eine technische Build-Reihenfolge. US-03 kann mit synthetischen Bestandsrezepten geprüft werden, ohne US-04 erneut zu implementieren. Einladungsannahme schafft bereits ein persönliches Kochbuch; die Core-Abnahme braucht deshalb keinen vollständigen neuen Verwaltungsablauf.
 
-Die sechs EPIC-Dateien sind als **normale Issues mit dem Label `epic`** angelegt. Bereits existierende Implementierungen werden über die Quellen in den Entwürfen sichtbar gehalten. Schließen erst nach belegter Erfüllung der jeweils vereinbarten Kriterien und einem Review; für die groben Epics zunächst den Umfang konkretisieren.
+Die sechs Erweiterungen sind als **normale Issues mit dem Label `epic`** angelegt. Bereits existierende Implementierungen werden über die Quellen in den Entwürfen sichtbar gehalten. Schließen erst nach belegter Erfüllung der jeweils vereinbarten Kriterien und einem Review; für die groben Epics zunächst den Umfang konkretisieren.

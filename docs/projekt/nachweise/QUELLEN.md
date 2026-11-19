@@ -1,6 +1,6 @@
 # Quellen und Beleggrenzen
 
-Stand: 18.11.2026. B = aktuelles Backend-Repository; F = eindeutig zugehöriges lokales Schwester-Repository `RecipeAtlasFrontend`. Links gehen auf den untersuchten Arbeitsstand, einschließlich vorbestehender Frontend-Änderungen. Git-HEAD und SHA256-Dateiabzüge stehen in [ausgangszustand.json](ausgangszustand.json). Keine Geheimnisdateien oder Datenbankinhalte wurden ausgewertet.
+Stand: 18.11.2026. B = aktuelles Backend-Repository; F = eindeutig zugehöriges lokales Schwester-Repository `RecipeAtlasFrontend`. Links gehen auf den untersuchten Arbeitsstand, einschließlich vorbestehender Frontend-Änderungen. Der historische Ausgangsstand wurde bei der Übernahme anhand von 437 Datei-Hashes geprüft; die einmalige lokale Hashdatei wurde danach entfernt. Keine Geheimnisdateien oder Datenbankinhalte wurden ausgewertet.
 
 ## Q-01 – Produkt, Vorlagen und Architektur
 
