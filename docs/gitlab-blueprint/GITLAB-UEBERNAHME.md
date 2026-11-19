@@ -10,7 +10,7 @@ Alle offenen und geschlossenen Issues wurden vorab abgefragt: keine vorhanden. W
 
 ## Veröffentlichung
 
-Die Dokumentation wird ausschließlich unter `docs/gitlab-blueprint/` über einen Dokumentationsbranch und Merge Request nach `main` übernommen. Die Übertragung erfolgt mit glab über die Commit-API; lokaler Branch, Index und Anwendungsdateien bleiben unverändert. Die CSV ist eine Exportdatei und darf nicht erneut importiert werden.
+Die Dokumentation liegt in [Merge Request !9](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/merge_requests/9) ausschließlich unter `docs/gitlab-blueprint/` zur Übernahme nach `main`. Der vollständige MR-Diff wurde geprüft: ausschließlich neue Blueprint-Dateien. Die Übertragung erfolgt mit glab über die Commit-API; lokaler Branch, Index und Anwendungsdateien bleiben unverändert. Die CSV ist eine Exportdatei und darf nicht erneut importiert werden.
 
 Wiki-Seiten: [Startseite](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/home), [Vision](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/Vision), [Utility Tree](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/Utility-Tree), [Wireframes](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/Wireframes), [API-Entwurf](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/API-Entwurf).
 
@@ -34,3 +34,7 @@ Quellen aus dem lokalen Frontend und unversionierte Hochschulvorlagen sind als l
 | EPIC-03 | [#20](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/20) | neu angelegt; offen; verification:pending |
 | EPIC-05 | [#21](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/21) | neu angelegt; offen; verification:pending |
 | EPIC-06 | [#22](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/22) | neu angelegt; offen; verification:pending |
+
+## Technische Abschlussprüfung
+
+Alle fünf Wiki-Seiten wurden angelegt und ihr Markdown-Inhalt per API identisch zurückgelesen. Die 14 Issue-Beschreibungen enthalten die tatsächlichen Issue-Links. Alle Issues bleiben offen und tragen `verification:pending`. Export, Strukturprüfung und die 437 historischen Datei-Hashes bestehen. Der endgültige Merge-Status ist im verlinkten Merge Request einsehbar.
