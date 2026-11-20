@@ -8,7 +8,7 @@ Mobil: 390 px Inhaltsbreite, eine scrollbare Ansicht; Kochbücher in zwei Spalte
 
 ## WF-01 – Anmelden
 
-**Story:** [US-01](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/9). Route: `/login`.
+**Story:** [US-01](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/1). Route: `/login`.
 
 ![WF-01: Anmeldeformular mit Benutzername, Passwort und markiertem Login-Auftrag](WF-01.png)
 
@@ -22,7 +22,7 @@ Desktop: zentriertes Formular, maximal 440 px. Anmeldung ohne Registrierung oder
 
 ## WF-02 – Kochbuch wählen
 
-**Stories:** [US-02](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/10), [US-01](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/9) für Abmelden im Menü. Route: `/cookbooks`.
+**Stories:** [US-02](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/2), [US-01](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/1) für Abmelden im Menü. Route: `/cookbooks`.
 
 ![WF-02: Zweispaltige Kochbuchauswahl und Ausschnitt des mobilen Menüs mit Logout](WF-02.png)
 
@@ -37,7 +37,7 @@ Desktop: vier Karten, bis 1000 px drei; mobil unter 600 px zwei. Fehlendes Bild 
 
 ## WF-03 – Rezepte finden
 
-**Stories:** [US-03](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/11), Kontext und Rechte aus [US-02](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/10). Route: `/cookbooks/:cookbookId/recipes`.
+**Stories:** [US-03](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/3), Kontext und Rechte aus [US-02](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/2). Route: `/cookbooks/:cookbookId/recipes`.
 
 ![WF-03: Rezeptsuche, Trefferkarte und Seitennavigation mit Daten- und Request-Markern](WF-03.png)
 
@@ -51,7 +51,7 @@ Mobil eine Karten-Spalte, ab 600 px zwei, ab 850 px drei. Leerer Bestand, keine 
 
 ## WF-04 – Rezept erfassen oder bearbeiten
 
-**Stories:** [US-04](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/12), [US-06](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/14), [US-07](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/15). Routen: `/cookbooks/:cookbookId/recipes/new` und `/cookbooks/:cookbookId/recipes/:id/edit`.
+**Stories:** [US-04](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/4), [US-06](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/6), [US-07](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/7). Routen: `/cookbooks/:cookbookId/recipes/new` und `/cookbooks/:cookbookId/recipes/:id/edit`.
 
 ![WF-04: Scrollbarer Rezepteditor mit Grunddaten, Foto, Zutaten, Schritten und Sticky-Save-Leiste](WF-04.png)
 
@@ -67,7 +67,7 @@ Mobil: Felder untereinander, Portionen/Quelle nebeneinander; Speichern bleibt am
 
 ## WF-05 – Rezept lesen und kochen
 
-**Stories:** [US-05](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/13), Fotoanzeige [US-07](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/15); Einstiege für [US-06](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/14) und [US-08](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/16). Route: `/cookbooks/:cookbookId/recipes/:id`.
+**Stories:** [US-05](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/5), Fotoanzeige [US-07](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/7); Einstiege für [US-06](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/6) und [US-08](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/8). Route: `/cookbooks/:cookbookId/recipes/:id`.
 
 ![WF-05: Rezeptdetail mit Foto, lokalen Portionen und Häkchen sowie geordneten Kochschritten](WF-05.png)
 
@@ -81,7 +81,7 @@ Mobil: Kopf, optionale Quelle, Aktionen, optionales Foto, Zutaten, Schritte. Ab 
 
 ## WF-06 – Änderungskonflikt prüfen
 
-**Stories:** [US-06](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/14), [US-07](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/15). Dialogzustand von WF-04, keine eigene Route.
+**Stories:** [US-06](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/6), [US-07](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/7). Dialogzustand von WF-04, keine eigene Route.
 
 ![WF-06: Vergleich zwischen lokalem Entwurf und Serverstand mit expliziter Auswahl ohne sofortiges Speichern](WF-06.png)
 
@@ -95,7 +95,7 @@ Mobil bis 600 px Vergleich untereinander; darüber nebeneinander. Nur der Titelv
 
 ## WF-07 – Löschen bestätigen
 
-**Story:** [US-08](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/work_items/16). Dialogzustand von WF-05, keine eigene Route.
+**Story:** [US-08](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/8). Dialogzustand von WF-05, keine eigene Route.
 
 ![WF-07: Löschdialog mit Rezeptname, Abbrechen und explizitem versionierten Delete-Auftrag](WF-07.png)
 
@@ -123,4 +123,4 @@ Basis: lokales `RecipeAtlasFrontend`, HEAD `20e3b64`, zusätzlich bestehende Arb
 
 Die SVGs neben den PNGs sind die editierbaren Originale. Keine externen Fonts, Bilder oder Skripte sind eingebettet. PNGs wurden mit installiertem Chrome aus den SVGs gerendert und visuell geprüft. Die Abbildungen konzentrieren sich auf den Core: Kontoverwaltung, Einladungen, Kochbuchverwaltung, Import und Shopping sind ausgespart. Keine Änderung des Anwendungscodes, keine Funktionsabnahme.
 
-[API-Entwurf](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/API-Entwurf) · [Priorisierter Backlog](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/blob/main/docs/projekt/BACKLOG.md)
+[API-Entwurf](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/API-Entwurf) · [Priorisierter Backlog](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/main/docs/projekt/BACKLOG.md)

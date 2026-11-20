@@ -1,0 +1,455 @@
+{
+  "source": {
+    "host": "gitlab.ai.it.hs-worms.de",
+    "id": 3630,
+    "path": "inf4155/Recipoke"
+  },
+  "destination": {
+    "host": "gitlab.rlp.net",
+    "id": 62335,
+    "path": "mab-ws2026/recipoke"
+  },
+  "status": "resources-validated",
+  "resources": {
+    "issues": [
+      {
+        "sourceId": 4872,
+        "sourceIid": 22,
+        "destinationId": 101861,
+        "destinationIid": 14
+      },
+      {
+        "sourceId": 4871,
+        "sourceIid": 21,
+        "destinationId": 101860,
+        "destinationIid": 13
+      },
+      {
+        "sourceId": 4870,
+        "sourceIid": 20,
+        "destinationId": 101859,
+        "destinationIid": 12
+      },
+      {
+        "sourceId": 4869,
+        "sourceIid": 19,
+        "destinationId": 101858,
+        "destinationIid": 11
+      },
+      {
+        "sourceId": 4868,
+        "sourceIid": 18,
+        "destinationId": 101857,
+        "destinationIid": 10
+      },
+      {
+        "sourceId": 4867,
+        "sourceIid": 17,
+        "destinationId": 101856,
+        "destinationIid": 9
+      },
+      {
+        "sourceId": 4866,
+        "sourceIid": 16,
+        "destinationId": 101855,
+        "destinationIid": 8
+      },
+      {
+        "sourceId": 4865,
+        "sourceIid": 15,
+        "destinationId": 101854,
+        "destinationIid": 7
+      },
+      {
+        "sourceId": 4864,
+        "sourceIid": 14,
+        "destinationId": 101853,
+        "destinationIid": 6
+      },
+      {
+        "sourceId": 4863,
+        "sourceIid": 13,
+        "destinationId": 101852,
+        "destinationIid": 5
+      },
+      {
+        "sourceId": 4862,
+        "sourceIid": 12,
+        "destinationId": 101851,
+        "destinationIid": 4
+      },
+      {
+        "sourceId": 4861,
+        "sourceIid": 11,
+        "destinationId": 101850,
+        "destinationIid": 3
+      },
+      {
+        "sourceId": 4860,
+        "sourceIid": 10,
+        "destinationId": 101849,
+        "destinationIid": 2
+      },
+      {
+        "sourceId": 4859,
+        "sourceIid": 9,
+        "destinationId": 101848,
+        "destinationIid": 1
+      }
+    ],
+    "merge_requests": [
+      {
+        "sourceId": 6435,
+        "sourceIid": 11,
+        "destinationId": 76070,
+        "destinationIid": 3
+      },
+      {
+        "sourceId": 6432,
+        "sourceIid": 10,
+        "destinationId": 76069,
+        "destinationIid": 2
+      },
+      {
+        "sourceId": 6431,
+        "sourceIid": 9,
+        "destinationId": 76068,
+        "destinationIid": 1
+      }
+    ],
+    "labels": [
+      {
+        "sourceId": 2306,
+        "destinationId": 19984
+      },
+      {
+        "sourceId": 2323,
+        "destinationId": 19985
+      },
+      {
+        "sourceId": 2324,
+        "destinationId": 19986
+      },
+      {
+        "sourceId": 2325,
+        "destinationId": 19987
+      },
+      {
+        "sourceId": 2326,
+        "destinationId": 19988
+      },
+      {
+        "sourceId": 2327,
+        "destinationId": 19989
+      },
+      {
+        "sourceId": 2328,
+        "destinationId": 19990
+      },
+      {
+        "sourceId": 2329,
+        "destinationId": 19991
+      },
+      {
+        "sourceId": 2307,
+        "destinationId": 19992
+      },
+      {
+        "sourceId": 2330,
+        "destinationId": 19993
+      },
+      {
+        "sourceId": 2308,
+        "destinationId": 19994
+      },
+      {
+        "sourceId": 2309,
+        "destinationId": 19995
+      },
+      {
+        "sourceId": 2310,
+        "destinationId": 19996
+      },
+      {
+        "sourceId": 2331,
+        "destinationId": 19997
+      },
+      {
+        "sourceId": 2332,
+        "destinationId": 19998
+      },
+      {
+        "sourceId": 2311,
+        "destinationId": 19999
+      },
+      {
+        "sourceId": 2312,
+        "destinationId": 20000
+      },
+      {
+        "sourceId": 2313,
+        "destinationId": 20001
+      },
+      {
+        "sourceId": 2333,
+        "destinationId": 20002
+      },
+      {
+        "sourceId": 2334,
+        "destinationId": 20003
+      },
+      {
+        "sourceId": 2335,
+        "destinationId": 20004
+      },
+      {
+        "sourceId": 2336,
+        "destinationId": 20005
+      },
+      {
+        "sourceId": 2314,
+        "destinationId": 20006
+      },
+      {
+        "sourceId": 2337,
+        "destinationId": 20007
+      },
+      {
+        "sourceId": 2338,
+        "destinationId": 20008
+      },
+      {
+        "sourceId": 2315,
+        "destinationId": 20009
+      }
+    ],
+    "milestones": [],
+    "boards": [
+      {
+        "sourceId": 419,
+        "destinationId": 7991
+      }
+    ]
+  },
+  "notes": {
+    "66518": {
+      "destinationId": 1016605,
+      "kind": "issues",
+      "iid": 2
+    },
+    "66519": {
+      "destinationId": 1016614,
+      "kind": "issues",
+      "iid": 1
+    },
+    "66520": {
+      "destinationId": 1016600,
+      "kind": "issues",
+      "iid": 3
+    },
+    "66521": {
+      "destinationId": 1016606,
+      "kind": "issues",
+      "iid": 2
+    },
+    "66522": {
+      "destinationId": 1016594,
+      "kind": "issues",
+      "iid": 4
+    },
+    "66523": {
+      "destinationId": 1016608,
+      "kind": "issues",
+      "iid": 2
+    },
+    "66524": {
+      "destinationId": 1016588,
+      "kind": "issues",
+      "iid": 5
+    },
+    "66525": {
+      "destinationId": 1016610,
+      "kind": "issues",
+      "iid": 2
+    },
+    "66526": {
+      "destinationId": 1016601,
+      "kind": "issues",
+      "iid": 3
+    },
+    "66527": {
+      "destinationId": 1016583,
+      "kind": "issues",
+      "iid": 6
+    },
+    "66528": {
+      "destinationId": 1016595,
+      "kind": "issues",
+      "iid": 4
+    },
+    "66529": {
+      "destinationId": 1016589,
+      "kind": "issues",
+      "iid": 5
+    },
+    "66530": {
+      "destinationId": 1016580,
+      "kind": "issues",
+      "iid": 7
+    },
+    "66531": {
+      "destinationId": 1016597,
+      "kind": "issues",
+      "iid": 4
+    },
+    "66532": {
+      "destinationId": 1016584,
+      "kind": "issues",
+      "iid": 6
+    },
+    "66533": {
+      "destinationId": 1016577,
+      "kind": "issues",
+      "iid": 8
+    },
+    "66534": {
+      "destinationId": 1016591,
+      "kind": "issues",
+      "iid": 5
+    },
+    "66535": {
+      "destinationId": 1016585,
+      "kind": "issues",
+      "iid": 6
+    },
+    "66536": {
+      "destinationId": 1016626,
+      "kind": "merge_requests",
+      "iid": 1
+    },
+    "66537": {
+      "destinationId": 1016627,
+      "kind": "merge_requests",
+      "iid": 1
+    },
+    "66540": {
+      "destinationId": 1016632,
+      "kind": "merge_requests",
+      "iid": 2
+    },
+    "66541": {
+      "destinationId": 1016565,
+      "kind": "issues",
+      "iid": 14
+    },
+    "66542": {
+      "destinationId": 1016567,
+      "kind": "issues",
+      "iid": 13
+    },
+    "66543": {
+      "destinationId": 1016569,
+      "kind": "issues",
+      "iid": 12
+    },
+    "66544": {
+      "destinationId": 1016571,
+      "kind": "issues",
+      "iid": 11
+    },
+    "66545": {
+      "destinationId": 1016573,
+      "kind": "issues",
+      "iid": 10
+    },
+    "66546": {
+      "destinationId": 1016575,
+      "kind": "issues",
+      "iid": 9
+    },
+    "66547": {
+      "destinationId": 1016578,
+      "kind": "issues",
+      "iid": 8
+    },
+    "66549": {
+      "destinationId": 1016581,
+      "kind": "issues",
+      "iid": 7
+    },
+    "66550": {
+      "destinationId": 1016586,
+      "kind": "issues",
+      "iid": 6
+    },
+    "66551": {
+      "destinationId": 1016592,
+      "kind": "issues",
+      "iid": 5
+    },
+    "66552": {
+      "destinationId": 1016598,
+      "kind": "issues",
+      "iid": 4
+    },
+    "66553": {
+      "destinationId": 1016603,
+      "kind": "issues",
+      "iid": 3
+    },
+    "66554": {
+      "destinationId": 1016612,
+      "kind": "issues",
+      "iid": 2
+    },
+    "66555": {
+      "destinationId": 1016616,
+      "kind": "issues",
+      "iid": 1
+    },
+    "66560": {
+      "destinationId": 1016634,
+      "kind": "merge_requests",
+      "iid": 2
+    },
+    "66562": {
+      "destinationId": 1016635,
+      "kind": "merge_requests",
+      "iid": 2
+    },
+    "66563": {
+      "destinationId": 1016629,
+      "kind": "merge_requests",
+      "iid": 1
+    },
+    "66564": {
+      "destinationId": 1016630,
+      "kind": "merge_requests",
+      "iid": 1
+    },
+    "66572": {
+      "destinationId": 1016637,
+      "kind": "merge_requests",
+      "iid": 3
+    },
+    "66574": {
+      "destinationId": 1016638,
+      "kind": "merge_requests",
+      "iid": 3
+    },
+    "66575": {
+      "destinationId": 1016639,
+      "kind": "merge_requests",
+      "iid": 3
+    }
+  },
+  "users": [
+    {
+      "sourceId": 725,
+      "sourceUsername": "inf4155",
+      "destinationId": 23848,
+      "destinationUsername": "inf4155",
+      "identity": "same user, independently authenticated"
+    }
+  ]
+}

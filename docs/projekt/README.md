@@ -10,12 +10,12 @@ Hier bleiben die Unterlagen, die nicht als Wiki-Seiten oder einzelne Issues gepf
 
 ## In GitLab gepflegt
 
-- [Vision](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/Vision)
-- [Utility Tree](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/Utility-Tree)
-- [Wireframes](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/Wireframes)
-- [API-Entwurf](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/wikis/API-Entwurf)
-- [Issues](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/issues)
+- [Vision](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/Vision)
+- [Utility Tree](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/Utility-Tree)
+- [Wireframes](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/Wireframes)
+- [API-Entwurf](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/API-Entwurf)
+- [Issues](https://gitlab.rlp.net/mab-ws2026/recipoke/-/issues)
 
-Die lokalen Wiki- und Issue-Kopien sowie Importdateien und Übertragungsprotokolle wurden nach der Veröffentlichung entfernt. Der ursprüngliche Übertragungsstand ist über [MR !9](https://gitlab.ai.it.hs-worms.de/inf4155/Recipoke/-/merge_requests/9) dokumentiert.
+Die lokalen Wiki- und Issue-Kopien sowie Importdateien und Übertragungsprotokolle wurden nach der Veröffentlichung entfernt. Der ursprüngliche Übertragungsstand ist über [MR !1](https://gitlab.rlp.net/mab-ws2026/recipoke/-/merge_requests/1) dokumentiert.
 
 Die fünf Hauptansichten und zwei Dialogzustände liegen als Wireframe-Entwurf vor; Review und funktionale Abnahme bleiben offen. Entwicklungsstände in diesen Unterlagen beruhen auf der statischen Bestandsaufnahme vom 18./19.11.2026; den laufenden Bearbeitungsstatus führen die GitLab-Issues.
