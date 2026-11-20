@@ -12,7 +12,7 @@ Zusätzliches Shared Repository/Package; TypeScript-Generator mit weiterer Toolc
 
 ## Entscheidung
 
-Backend ist maßgeblich für OpenAPI, Domain-Mengendefinitionen und Tests/fixtures. Ein explizites Sync-Skript kopiert Snapshots; ein Compiler-basierter Frontend-Check prüft die vorhandenen Transporttypen.
+Backend ist maßgeblich für OpenAPI, Domain-Mengendefinitionen und Tests/fixtures. Ein explizites Sync-Skript kopiert Datenstände; ein Compiler-basierter Frontend-Check prüft die vorhandenen Transporttypen.
 
 ## Begründung
 
@@ -20,7 +20,7 @@ Die kleine Vertragsfläche erhält Nullability-/Typprüfungen ohne neue Modellhi
 
 ## Konsequenzen
 
-Ein Snapshot kann hinter einem noch nicht koordinierten Backend-Release zurückliegen. Deshalb bleibt der lokale Cross-Repository-Check verbindlich für gemeinsame Änderungen. Formularmodelle bleiben unabhängig.
+Ein Datenstand kann hinter einem noch nicht koordinierten Backend-Release zurückliegen. Deshalb bleibt der lokale Cross-Repository-Check verbindlich für gemeinsame Änderungen. Formularmodelle bleiben unabhängig.
 
 ## Verifikation
 

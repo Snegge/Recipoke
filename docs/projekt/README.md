@@ -1,21 +1,18 @@
-# Recipoke – Projektunterlagen
+# Projektunterlagen
 
-Hier bleiben die Unterlagen, die nicht als Wiki-Seiten oder einzelne Issues gepflegt werden:
+Die freigegebenen Fassungen werden auf `docs/shared-shopping-list-review` zur Prüfung bereitgestellt. Wiki und User Stories sind in GitLab aktualisiert; der Merge nach Main bleibt zur manuellen Durchsicht offen.
 
-- [Priorisierter Backlog mit Issue-Zuordnung](BACKLOG.md)
-- [Aufgabenabdeckung, Core-Abgrenzung und Annahmen](VALIDIERUNG.md)
-- [Technologieentscheidung](decisions/ADR-001-Technologie-Stack.md)
-- [Quellen und Vorlagenauszüge](nachweise/QUELLEN.md)
-- [Wireframe-Entwurf: Bilder, Daten und Story-Zuordnung](wireframes/README.md)
+| Zweck | Unterlage |
+|---|---|
+| Produktziel und Umfang | [Vision](wiki/Vision.md) |
+| Reihenfolge und bestehende Issue-Zuordnung | [Backlog](BACKLOG.md) |
+| Prüfkriterien | [US-01 bis US-08](user-stories/CORE.md), [US-09 bis US-14](user-stories/SHARED-SHOPPING.md), [EPIC-03](user-stories/EPIC-03.md) |
+| Qualitätsziele | [Utility Tree](wiki/Utility-Tree.md) |
+| Schnittstellen | [API-Entwurf API-01 bis API-35](wiki/API-Entwurf.md), [Einkaufslisten-Auszug](SHARED-SHOPPING-API.md) |
+| Interaktions- und Datenzuordnung | [WF-01 bis WF-07](wireframes/README.md), [WF-08 bis WF-10](wireframes/SHARED-SHOPPING.md) |
+| Gemeinsame Einkaufslisten | [Funktionsumfang](SHARED-SHOPPING-LISTE.md) |
+| Hochschulanforderungen und Annahmen | [Validierung](VALIDIERUNG.md), [Technologieentscheidung](decisions/ADR-001-Technologie-Stack.md) |
+| Quellen und Ausführungsbelege | [Quellen](nachweise/QUELLEN.md), [Verification](../verification/README.md) |
+| Spätere Wiki-/Issue-Übernahme | [Veröffentlichungsregeln](wiki/README.md) |
 
-## In GitLab gepflegt
-
-- [Vision](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/Vision)
-- [Utility Tree](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/Utility-Tree)
-- [Wireframes](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/Wireframes)
-- [API-Entwurf](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/API-Entwurf)
-- [Issues](https://gitlab.rlp.net/mab-ws2026/recipoke/-/issues)
-
-Die lokalen Wiki- und Issue-Kopien sowie Importdateien und Übertragungsprotokolle wurden nach der Veröffentlichung entfernt. Der ursprüngliche Übertragungsstand ist über [MR !1](https://gitlab.rlp.net/mab-ws2026/recipoke/-/merge_requests/1) dokumentiert.
-
-Die fünf Hauptansichten und zwei Dialogzustände liegen als Wireframe-Entwurf vor; Review und funktionale Abnahme bleiben offen. Entwicklungsstände in diesen Unterlagen beruhen auf der statischen Bestandsaufnahme vom 18./19.11.2026; den laufenden Bearbeitungsstatus führen die GitLab-Issues.
+Die Kernfunktionen wurden am 18./19.11.2026 statisch eingeordnet; die Einkaufslisten am 20.11.2026 zusätzlich auf Main geprüft. Implementierung, Prüfstatus und fachliche Abnahme bleiben getrennt. Laufender Issue-Status: [RLP-Projekt](https://gitlab.rlp.net/mab-ws2026/recipoke/-/issues). Ursprüngliche Unterlagen: [MR !1](https://gitlab.rlp.net/mab-ws2026/recipoke/-/merge_requests/1).

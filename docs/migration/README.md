@@ -8,7 +8,7 @@ Die Migration erfolgte am 20.11.2026 mit Projekt-Maintainer-Rechten über Git un
 ## Übertragen und geprüft
 
 - Alle 4 ursprünglichen Branches mit identischen Commit-Hashes; keine Tags oder LFS-Dateien vorhanden.
-- 3 Merge Requests chronologisch rekonstruiert und durch Push der ursprünglichen Merge-Commits als gemergt erkannt. Die beiden früher gelöschten Quellbranches bleiben zur Nachvollziehbarkeit zusätzlich bestehen.
+- 3 Merge Anfragen chronologisch rekonstruiert und durch Push der ursprünglichen Merge-Commits als gemergt erkannt. Die beiden früher gelöschten Quellbranches bleiben zur Nachvollziehbarkeit zusätzlich bestehen.
 - 14 Issues: 8 Core-User-Stories und 6 als Issues modellierte Erweiterungs-Epics. Titel, vollständige Beschreibungen, Akzeptanzkriterien, Status, Labels und Checklistenstand verglichen.
 - 26 Labels mit Farben und Beschreibungen; Board Development ohne konfigurierte Listen.
 - 42 ursprüngliche Systemeinträge als gekennzeichnete Kommentare mit Originalautor und Originalzeit übernommen. Es gab keine separaten menschlichen Kommentare.

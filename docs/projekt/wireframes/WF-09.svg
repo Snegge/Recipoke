@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1060" viewBox="0 0 1000 1060" role="img" aria-labelledby="title desc">
+<title id="title">WF-09 – Gemeinsam einkaufen</title>
+<desc id="desc">US-11 · US-12 · US-13. D: Datenanzeige. E: Backend-Eingabe oder Auftrag. L: lokale Aktion. Mobile Ansicht und Desktop-Schema.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif}path{stroke-width:1.2}</style>
+<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#f7f8fa" stroke="#f7f8fa" opacity="1"/>
+<text x="48" y="42" font-size="12" font-weight="650" fill="#586470">RECIPOKE / SHOPPING WIREFRAMES</text>
+<text x="48" y="84" font-size="29" font-weight="650" fill="#202933">WF-09  Gemeinsam einkaufen</text>
+<text x="48" y="111" font-size="14" font-weight="400" fill="#586470">US-11 · US-12 · US-13  ·  Entwurf · 20.11.2026</text>
+<rect x="48" y="144" width="390" height="770" rx="12" fill="white" stroke="#202933" opacity="1"/>
+<path d="M48 206 L438 206" fill="none" stroke="#c7ced5"/>
+<text x="66" y="182" font-size="23" font-weight="400" fill="#202933">☰</text>
+<text x="122" y="182" font-size="17" font-weight="650" fill="#202933">Einkaufsliste</text>
+<text x="405" y="182" font-size="22" font-weight="400" fill="#202933">←</text>
+<text x="48" y="942" font-size="12" font-weight="400" fill="#586470">390 px · Scrollinhalt · Maße in CSS-Pixeln</text>
+<text x="492" y="155" font-size="12" font-weight="650" fill="#586470">MARKIERUNGEN IM BILDSCHIRM</text>
+<text x="107" y="238" font-size="14" font-weight="650" fill="#202933">Liste</text>
+<text x="270" y="238" font-size="14" font-weight="400" fill="#202933">Einstellungen</text>
+<path d="M64 252 L239 252" fill="none" stroke="#202933"/>
+<rect x="384" y="218" width="32" height="23" rx="5" fill="#edf0f2" stroke="#edf0f2" opacity="1"/>
+<text x="389" y="234" font-size="12" font-weight="650" fill="#48545f">L1</text>
+<text x="64" y="288" font-size="18" font-weight="650" fill="#202933">Wocheneinkauf</text>
+<text x="64" y="316" font-size="13" font-weight="400" fill="#586470">3 offen · 2 Personen</text>
+<rect x="383" y="279" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="388" y="295" font-size="12" font-weight="650" fill="#205b92">D1</text>
+<rect x="64" y="337" width="358" height="65" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<rect x="80" y="358" width="20" height="20" rx="3" fill="white" stroke="#202933" opacity="1"/>
+<text x="115" y="376" font-size="16" font-weight="400" fill="#202933">Milch</text>
+<text x="350" y="376" font-size="19" font-weight="400" fill="#202933">✎</text>
+<text x="395" y="376" font-size="21" font-weight="400" fill="#202933">×</text>
+<rect x="290" y="356" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="295" y="372" font-size="12" font-weight="650" fill="#8d4d0c">E3</text>
+<rect x="64" y="414" width="358" height="87" rx="8" fill="#f1f3f5" stroke="#c7ced5" opacity="1"/>
+<rect x="80" y="436" width="20" height="20" rx="3" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="115" y="453" font-size="16" font-weight="400" fill="#202933">Brot</text>
+<text x="115" y="478" font-size="12" font-weight="400" fill="#586470">Mara bearbeitet · noch 8 s</text>
+<rect x="383" y="430" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="388" y="446" font-size="12" font-weight="650" fill="#205b92">D2</text>
+<rect x="64" y="513" width="358" height="84" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<rect x="80" y="530" width="282" height="45" rx="5" fill="#fafbfc" stroke="#202933" opacity="1"/>
+<text x="92" y="558" font-size="15" font-weight="400" fill="#202933">Äpfel, 6 Stück</text>
+<rect x="377" y="539" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="382" y="555" font-size="12" font-weight="650" fill="#8d4d0c">E2</text>
+<text x="64" y="635" font-size="15" font-weight="650" fill="#202933">Gekauft · 1</text>
+<rect x="64" y="652" width="358" height="55" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<rect x="80" y="670" width="20" height="20" rx="3" fill="#edf0f2" stroke="#202933" opacity="1"/>
+<text x="83" y="686" font-size="17" font-weight="400" fill="#202933">✓</text>
+<text x="115" y="688" font-size="16" font-weight="400" fill="#586470">Reis</text>
+<path d="M114 682 L145 682" fill="none" stroke="#c7ced5"/>
+<rect x="64" y="730" width="358" height="52" rx="8" fill="#edf0f2" stroke="#c7ced5" opacity="1"/>
+<text x="80" y="761" font-size="14" font-weight="400" fill="#202933">Entfernt</text>
+<text x="205" y="761" font-size="14" font-weight="650" fill="#202933">Rückgängig</text>
+<rect x="383" y="745" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="388" y="761" font-size="12" font-weight="650" fill="#8d4d0c">E4</text>
+<path d="M48 815 L438 815" fill="none" stroke="#c7ced5"/>
+<rect x="64" y="833" width="290" height="48" rx="8" fill="#fafbfc" stroke="#c7ced5" opacity="1"/>
+<text x="76" y="862" font-size="14" font-weight="400" fill="#586470">Artikel hinzufügen …</text>
+<rect x="365" y="833" width="57" height="42" rx="7" fill="white" stroke="#202933" opacity="1"/>
+<text x="377" y="860" font-size="14" font-weight="650" fill="#202933">+</text>
+<rect x="308" y="846" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="313" y="862" font-size="12" font-weight="650" fill="#8d4d0c">E1</text>
+<rect x="492" y="182" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="497" y="198" font-size="12" font-weight="650" fill="#205b92">D1</text>
+<text x="538" y="199" font-size="17" font-weight="650" fill="#202933">Gemeinsamer Stand</text>
+<text x="538" y="225" font-size="14" font-weight="400" fill="#586470">Text · Purchased · Version · Mitglieder.</text>
+<rect x="492" y="254" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="497" y="270" font-size="12" font-weight="650" fill="#205b92">D2</text>
+<text x="538" y="271" font-size="17" font-weight="650" fill="#202933">Bearbeitungsschutz</text>
+<text x="538" y="297" font-size="14" font-weight="400" fill="#586470">15 Sekunden ohne Verlängerung.</text>
+<text x="538" y="320" font-size="14" font-weight="400" fill="#586470">Andere Artikel bleiben bearbeitbar.</text>
+<rect x="492" y="344" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="497" y="360" font-size="12" font-weight="650" fill="#8d4d0c">E1</text>
+<text x="538" y="361" font-size="17" font-weight="650" fill="#202933">Artikel ergänzen</text>
+<text x="538" y="387" font-size="14" font-weight="400" fill="#586470">Freitext bis 500 Zeichen; Operations-ID.</text>
+<rect x="492" y="416" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="497" y="432" font-size="12" font-weight="650" fill="#8d4d0c">E2</text>
+<text x="538" y="433" font-size="17" font-weight="650" fill="#202933">Text bearbeiten</text>
+<text x="538" y="459" font-size="14" font-weight="400" fill="#586470">Reservieren; Enter / Fokusverlust speichert.</text>
+<text x="538" y="482" font-size="14" font-weight="400" fill="#586470">Nach Ablauf Stand prüfen, neu reservieren.</text>
+<rect x="492" y="506" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="497" y="522" font-size="12" font-weight="650" fill="#8d4d0c">E3</text>
+<text x="538" y="523" font-size="17" font-weight="650" fill="#202933">Gekauft umschalten</text>
+<text x="538" y="549" font-size="14" font-weight="400" fill="#586470">Eintragsversion prüfen; Artikel bleibt erhalten.</text>
+<rect x="492" y="578" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="497" y="594" font-size="12" font-weight="650" fill="#8d4d0c">E4</text>
+<text x="538" y="595" font-size="17" font-weight="650" fill="#202933">Entfernen / Undo</text>
+<text x="538" y="621" font-size="14" font-weight="400" fill="#586470">Rücknahme fünf Sekunden; Lösch-ID behalten.</text>
+<rect x="492" y="650" width="32" height="23" rx="5" fill="#edf0f2" stroke="#edf0f2" opacity="1"/>
+<text x="497" y="666" font-size="12" font-weight="650" fill="#48545f">L1</text>
+<text x="538" y="667" font-size="17" font-weight="650" fill="#202933">Ansicht wechseln</text>
+<text x="538" y="693" font-size="14" font-weight="400" fill="#586470">Liste / Einstellungen; gleicher Listenkontext.</text>
+<text x="492" y="789" font-size="16" font-weight="650" fill="#202933">Desktop · Liste und Einstellungen als Tabs</text>
+<rect x="492" y="809" width="450" height="180" rx="8" fill="#fafbfc" stroke="#c7ced5" opacity="1"/>
+<rect x="504" y="821" width="426" height="23" rx="3" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="515" y="837" font-size="11" font-weight="400" fill="#202933">Recipoke     Einkaufslisten                         Konto   ↗</text>
+<rect x="504" y="853" width="426" height="23" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="518" y="869" font-size="11" font-weight="400" fill="#202933">Liste                         Einstellungen</text>
+<rect x="553" y="885" width="328" height="57" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="565" y="907" font-size="12" font-weight="400" fill="#202933">□ Milch                              ×</text>
+<text x="565" y="929" font-size="12" font-weight="400" fill="#202933">☑ Reis</text>
+<text x="504" y="974" font-size="11" font-weight="400" fill="#586470">Bei Rechteverlust: Entwurf kopierbar, kein Schreiben.</text>
+<path d="M48 1008 L952 1008" fill="none" stroke="#c7ced5"/>
+<rect x="48" y="1021" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="53" y="1037" font-size="12" font-weight="650" fill="#205b92">D</text>
+<text x="90" y="1038" font-size="13" font-weight="400" fill="#586470">Backend → Anzeige</text>
+<rect x="345" y="1021" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="350" y="1037" font-size="12" font-weight="650" fill="#8d4d0c">E</text>
+<text x="387" y="1038" font-size="13" font-weight="400" fill="#586470">Eingabe → Backend</text>
+<rect x="650" y="1021" width="32" height="23" rx="5" fill="#edf0f2" stroke="#edf0f2" opacity="1"/>
+<text x="655" y="1037" font-size="12" font-weight="650" fill="#48545f">L</text>
+<text x="692" y="1038" font-size="13" font-weight="400" fill="#586470">Nur lokal / Navigation</text>
+</svg>

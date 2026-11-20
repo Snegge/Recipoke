@@ -4,7 +4,7 @@ Status: umgesetzt.
 
 ## Kontext
 
-Eine kleine Single-owner-Anwendung hat bereits Rezept- und Importfeatures und genau einen Prozess.
+Eine kleine Einzelbenutzeranwendung hat bereits Rezept- und Importfeatures und genau einen Prozess.
 
 ## Alternativen
 

@@ -1,31 +1,31 @@
-# ADR 010: Einladungen als einmalige Bearer-Fähigkeit
+# ADR 010: Einmalige Kontoeinladungen
 
-Status: umgesetzt.
+Status: umgesetzt. ADR 013 ergänzt später Kontakt-E-Mail, weiterhin ohne Versanddienst.
 
 ## Kontext
 
-Nur Administratoren sollen gewöhnliche Konten erzeugen lassen. Es gibt weder E-Mail-Pflicht noch E-Mail-Infrastruktur. Zwei gleichzeitige Einlösungen oder ein Widerruf dürfen keine doppelten/halb angelegten Konten erzeugen.
+Nur Administratoren sollen gewöhnliche Konten anlegen lassen. Gleichzeitige Einlösung oder Widerruf darf keine doppelten oder unvollständigen Konten erzeugen.
 
 ## Alternativen
 
-Öffentliche Registrierung; manuell gesetzte gemeinsame Passwörter; E-Mail-Provider; Klartexttokens in der Datenbank; vorab angelegte Konten mit getrennten, unabhängig committeten Schritten.
+Öffentliche Registrierung, gemeinsame Passwörter, E-Mail-Provider, Klartexttokens in der Datenbank oder getrennte Commits für Konto und Kochbuch.
 
 ## Entscheidung und Begründung
 
-`Invitations` erzeugt 32 kryptographisch zufällige Bytes als Base64url-Token und speichert nur SHA-256-Hexwerte mit Unique-Index. Der rohe Link wird ausschließlich als Ergebnis der Erstellung zurückgegeben. Die konfigurierte `Accounts:PublicAppUrl` ist die Vertrauensquelle; Host-Header werden nicht verwendet. Standardablauf: 72 Stunden, explizit konfigurierbar von 1 bis 720 Stunden. `TimeProvider` liefert die Zeit, `InvitationRules` zentralisiert Pending/Expired/Revoked/Consumed.
+`Invitations` erzeugt 32 kryptographisch zufällige Bytes als Base64url-Token; gespeichert wird nur SHA-256 mit eindeutigem Index. Der Link wird einmal bei Erstellung ausgegeben. `Accounts:PublicAppUrl` ist die Vertrauensquelle, kein Host-Header. Gültigkeit standardmäßig 72 Stunden, konfigurierbar 1–720. `TimeProvider` und `InvitationRules` bestimmen offen, abgelaufen, widerrufen oder verbraucht.
 
-Der Link verwendet `/invite#token=...`. Fragmente werden nicht an Webserver/Referrer übertragen. Angular entfernt sie aus der Adresszeile und validiert per POST; Vorschau verbraucht nichts. Keine Drittinhalte/Analytics auf der Seite, Referrer-Policy no-referrer, API no-store. UI und Betriebshinweise erklären das Bearer-Risiko. Manuelles privates Teilen ersetzt E-Mail-Versand.
+`/invite#token=...` hält den Token aus Webserver-/Referrerübertragung fern. Der Client entfernt das Fragment und prüft per POST, ohne Verbrauch. Keine Drittinhalte/Analysewerkzeuge, `no-referrer` und API-`no-store`; Links privat teilen, nicht wieder abrufen.
 
-`BEGIN IMMEDIATE` liegt vor Zustandsprüfung und Identitätsanlage. `UserManager.CreateAsync`, persönliches Cookbook und Consumption werden gemeinsam committed. Identity darf innerhalb dieser äußeren Transaktion speichern; es gibt keinen unabhängigen zweiten Commit. Fehler einschließlich doppeltem normalisiertem Benutzernamen rollen alles zurück. Datenbank-Uniqueness bleibt letzte Integritätsgrenze. Widerruf benutzt dieselbe Transaktionsordnung: gewinnt er zuerst, schlägt Redeem mit 400 fehl; gewinnt Redeem, erhält Revoke 409. Terminalzustände werden nicht umgedeutet.
+SQLite-Schreibtransaktion beginnt vor Prüfung und Kontoanlage. `UserManager.CreateAsync`, persönliches Kochbuch und Verbrauch werden gemeinsam committed; interne Identity-Speicherungen bleiben in dieser äußeren Transaktion. Fehler, auch doppelte normalisierte Namen, rollen alles zurück. Datenbankeindeutigkeit bleibt letzte Grenze. Gewinnt Widerruf zuerst, scheitert Einlösung mit 400; gewinnt Einlösung, scheitert Widerruf mit 409. Endzustände werden nicht umgedeutet.
 
 ## Konsequenzen
 
-Wer den Link kennt, kann genau ein gewöhnliches Konto anlegen. Es gibt keine automatische Cookbook-Mitgliedschaft. Verlorene Links werden widerrufen/neu erstellt, nie rekonstruiert. Normale Benutzer sehen kein Account-Verzeichnis. Shared Rate Limit für Validate/Redeem: 30/min; keine dauerhafte Jobqueue. Request-/Response-Bodies dürfen im Betrieb nicht protokolliert werden. Hashing von Passwörtern innerhalb des SQLite-Writetransaktionsfensters begrenzt parallele Writes; für diese kleine Installation ist atomare Provisionierung wichtiger.
+Linkbesitz berechtigt zu genau einem gewöhnlichen Konto, nicht zu fremden Kochbüchern. Verlorene Links widerrufen und neu erstellen; kein öffentliches Kontoverzeichnis. Validierung/Einlösung teilen 30 Anfragen pro Minute, ohne dauerhafte Warteschlange. Anfrage-/Antwortinhalte dürfen nicht protokolliert werden. Passwort-Hashing innerhalb der SQLite-Transaktion begrenzt Schreibparallelität zugunsten atomarer Anlage. PostgreSQL-Reihenfolge: [ADR 017](017-cloud-deployment.md).
 
 ## Verifikation
 
-HTTP-Suite prüft Preview ohne Consume, ungültig/abgelaufen/widerrufen/verbraucht, Nicht-Admin-Erstellung/Widerruf, doppelte Namen mit Rollback, simultane Einlösungen, Revoke-Race, zwei Invitations mit gleichem normalisiertem Namen, Hashspeicherung, vertrauenswürdige URL trotz fremdem Host, Limiter und fehlende Secrets im Standardlog. Angular-Tests prüfen Terminalzustände, Submit-Fehler, Secret-Cleanup und verspätete Admin-Antwort nach Logout.
+HTTP prüft Vorschau ohne Verbrauch, alle Endzustände, Administratorgrenze, Namenskonflikte/Rollback, parallele Einlösung, Widerrufskonflikt, Hashspeicherung, konfigurierte URL trotz fremdem Host, Limits und geheimnisfreie Standardlogs. Clienttests ergänzen Tokenbereinigung und verspätete Antworten nach Abmeldung.
 
 ## Erneut entscheiden, wenn
 
-Nachweisbare Anforderungen an E-Mail-Zustellung, Audit-Aufbewahrung, größere Invite-Mengen oder Account-Verifikation bestehen. Eine Einladung ist keine dauerhafte Freigabe eines Cookbooks.
+E-Mail-Zustellung, Kontoverifikation, Einladungsaufbewahrung oder höhere Last konkrete Anforderungen werden.

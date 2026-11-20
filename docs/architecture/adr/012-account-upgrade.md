@@ -1,31 +1,31 @@
-# ADR 012: Geschlossenes Upgrade und serverseitiger Administrator-Bootstrap
+# ADR 012: Geschlossenes Upgrade und Administrator-Bootstrap
 
-Status: umgesetzt; ergänzt/ersetzt ADR 008 nur für die hier ausdrücklich notwendigen API-, Authentifizierungs- und Schemaänderungen.
+Status: umgesetzt; ergänzt ADR 008 für notwendige Authentifizierungs-, API- und Schemaänderungen.
 
 ## Kontext
 
-Bestehende IDs, Rezepte, Bilder und Mengen müssen erhalten bleiben. Das bisherige Passwort-Hashformat ist nicht als Identity-Hash zu interpretieren. Zwischen Schema-Upgrade und Passwortwahl darf kein unzugeordnetes Altmaterial öffentlich werden.
+Bestehende IDs, Rezepte, Mengen und Bilder müssen erhalten bleiben. Alter Owner-Hash ist kein Identity-Hash. Zwischen Migration und Passwortwahl darf der Altbestand nicht öffentlich werden.
 
 ## Alternativen
 
-Datenbank neu erstellen; altes Hashformat stillschweigend übernehmen; erstes öffentliches Admin-Registrierungsformular; Legacy-Rezepte zeitweise nullable/unautorisiert; geheimes Standardpasswort; destruktiver Down-Pfad.
+Neue Datenbank, stille Hashübernahme, öffentliches Erst-Adminformular, zeitweise ungeschützte Altrezepte, Standardpasswort oder destruktiver Rückbau.
 
 ## Entscheidung und Begründung
 
-Historische Migrationen bleiben unverändert. Die additive Migration `20261016082127_AccountsAndCookbooks` erzeugt Identity-/Einladungs-/Cookbook-Tabellen, eine reservierte deaktivierte Identität ohne Passwort und ein ihr zugeordnetes Cookbook. Bestehende Rezepte werden mit unveränderten IDs dorthin zugewiesen. Die finale Cookbook-FK ist NOT NULL/Restrict ohne Default für zukünftige Rezepte; Zutaten-/Schritt-/Bild-Cascades bleiben gleich.
+`20261016082127_AccountsAndCookbooks` ergänzt unverändert auf historischen Migrationen: deaktivierte passwortlose Übergangsidentität, deren Kochbuch und Zuordnung aller alten Rezepte bei gleichen IDs. Rezept-Kochbuch-Fremdschlüssel ist NOT NULL/Restrict ohne künftigen Standardwert; Kind-/Bildkaskaden bleiben erhalten.
 
-Ohne `AccountSetups`-Singleton antwortet das gesamte `/api` mit 503. Liveness und Development-OpenAPI sind davon getrennt. `--bootstrap-admin` migriert wie der normale Startup und aktiviert/benennt die reservierte Identität samt Passwort, Cookbook und Setup-Marker in einer Transaktion. Unterbrechung rollt zurück; ein abgeschlossener Retry ändert nichts. Das CLI nutzt verdeckte interaktive Eingabe oder geschützten stdin, keine Passwortargumente. `--recover-admin` ist eine getrennte bewusste Serveroperation für einen vorhandenen Administrator und kann keine gewöhnlichen Benutzer befördern.
+Ohne `AccountSetups`-Singleton antwortet `/api` mit 503; Prozessprüfung und Development-OpenAPI sind getrennt. `--bootstrap-admin` migriert SQLite und aktiviert/benennt Identität und Kochbuch samt Passwort/Setup-Marker atomar. Unterbrechung rollt zurück; Wiederholung nach Abschluss verändert nichts. Verdeckte Eingabe oder geschütztes stdin, keine Passwortargumente. `--recover-admin` gilt ausschließlich für bestehende Administratoren, nicht zur Beförderung normaler Konten.
 
 ## Konsequenzen
 
-Upgrade verlangt Wartungsfenster, vollständiges Backup (DB inklusive Journals/WAL, Schlüssel, Konfiguration) und koordinierte Frontend-/Backend-Bereitstellung. Alte Owner-Cookies sind absichtlich ungültig. Unscoped-Recipe-Routen entfallen; JSON-Recipe-/Import-/Mengenfelder bleiben stabil. Der Content Root `RecipeAtlas.Api`, DataDirectory, Dateiname, Key-Ring und Volume-Identitäten werden nicht umbenannt. Ein neuer Cookie-Name schützt statt Legacy-Sitzungen zu übernehmen.
+Wartungsfenster, vollständiges Backup von DB/Journals/WAL, Schlüsseln und Konfiguration sowie passende Backend-/Frontend-Versionen erforderlich. Alte Owner-Cookies und ungebundene Rezeptpfade entfallen bewusst. Rezept-/Import-/Mengenfelder, Content Root, `DataDirectory`, Dateinamen und Volumes bleiben erhalten.
 
-Startup-Migrationen bleiben erhalten, einschließlich Verfügbarkeitsrisiko bei Fehlern. `Down` verweigert ein verlustbehaftetes Zurückbauen; Rollback stellt das vollständige Pre-Upgrade-Backup mit alten Binärversionen wieder her. Nach dem Upgrade neu entstandene Daten sind darin nicht enthalten. [Runbook](../../accounts-and-cookbooks.md) beschreibt die konkreten Schritte.
+SQLite migriert beim Start mit entsprechendem Verfügbarkeitsrisiko; PostgreSQL später ausdrücklich gemäß [ADR 017](017-cloud-deployment.md). `Down` verweigert Verlust von Konten-/Rechtebeziehungen. Wiederherstellung braucht vollständiges Vor-Upgrade-Backup und alte Binärversionen; spätere Daten fehlen darin. [Betriebsanleitung](../../accounts-and-cookbooks.md).
 
 ## Verifikation
 
-Console-Migrationstest beginnt beim alten Schema und prüft Daten/Zuordnung; Bootstrap-Fehlerinjektion nach echtem Write belegt vollständigen Rollback und sicheres Retry. Optionaler Cross-Binary-Test legt Daten und gültiges Owner-Cookie mit dem alten Publish an; vergleicht jede bisherige SQLite-Spalte einschließlich Bildbytes, IDs, Mengen und Reihenfolge; prüft geschlossene Zwischenphase, neue Ownership, verlängerte Historie, unveränderte Schlüssel, Cookie-Ablehnung und neue Anmeldung/Recovery. `has-pending-model-changes` und Migrationsdiscovery prüfen Snapshot/Tooling. Keine Benutzer-Datenbank wird für Tests migriert.
+Migration gefüllter Altbestände und injizierter Bootstrapfehler nach echtem Write belegen Erhalt/Rollback. Echter Vorversions-Publish vergleicht alte Spalten, Bilder, IDs, Mengen/Reihenfolge, Rollen, Schlüssel und Historie; prüft geschlossene Zwischenphase, abgewiesene alte Cookies, neue Anmeldung und Recovery. Modell-/Migrationserkennung separat; keine Benutzerdatenbank im Test.
 
 ## Erneut entscheiden, wenn
 
-Deployment-gesteuerte Migrationen, mehrere Instanzen oder eine weitere inkompatible Identitätsumstellung benötigt werden. Das Setup-Kommando ist kein allgemeiner Account-Provisionierungsmechanismus.
+Mehrere Instanzen oder eine weitere inkompatible Identitätsumstellung benötigt werden. Bootstrap bleibt kein allgemeiner Mechanismus zur Kontobereitstellung.

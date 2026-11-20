@@ -4,7 +4,7 @@ Status: umgesetzt.
 
 ## Kontext
 
-Die Importstrategie existierte bereits, aber Shared Orchestration prüfte konkret auf SocialRecipeImporter, um Deadlines und Fehler zu wählen.
+Die Importstrategie existierte bereits, aber gemeinsame Orchestrierung prüfte konkret auf SocialRecipeImporter, um Deadlines und Fehler zu wählen.
 
 ## Alternativen
 
@@ -20,7 +20,7 @@ Priorität und bestehende 20/80-Sekunden-Deadlines bleiben erhalten, während ne
 
 ## Konsequenzen
 
-Importe liefern Entwürfe und besitzen keine Persistenz. Textdeadline und interne Prozess-/Modelllimits bleiben separate vorhandene Grenzen. yt-dlp benötigt weiterhin deploymentseitige Egress-Isolation.
+Importe liefern Entwürfe und besitzen keine Persistenz. Textdeadline und interne Prozess-/Modelllimits bleiben separate vorhandene Grenzen. yt-dlp benötigt weiterhin deploymentseitige ausgehende Netzwerksperren.
 
 ## Verifikation
 
