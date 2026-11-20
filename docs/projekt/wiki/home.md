@@ -1,14 +1,11 @@
 # Recipoke
 
-- [API-Entwurf](API-Entwurf.md)
-- [Utility-Tree](Utility-Tree.md)
 - [Vision](Vision.md)
+- [Utility Tree](Utility-Tree.md)
+- [API-Entwurf](API-Entwurf.md)
 - [Wireframes](Wireframes.md)
+- [Gemeinsame Einkaufsliste](Shared-Shopping-Liste.md)
 
-[Blueprint und Backlog](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/main/docs/projekt/README.md)
+[Projektunterlagen und Backlog](../README.md) · [Prüfnachweise](../../verification/README.md)
 
-Handzeichnungen und funktionale Abnahme bleiben offen.
-
-## Gemeinsam einkaufen
-
-[Shared Shopping List – Umfang, Rollen, Stories und Nachweise](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/docs/shared-shopping-list-review/docs/projekt/SHARED-SHOPPING-LISTE.md). EPIC-03 ist als eigenständige Erweiterung implementiert; die Dokumentation liegt vorerst zur Review im Branch.
+Lokale Entwürfe; fachliche Abnahme und Veröffentlichung bleiben offen.

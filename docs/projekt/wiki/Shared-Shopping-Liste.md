@@ -1,12 +1,20 @@
-# Shared Shopping List
+# Gemeinsame Einkaufsliste
 
-Review-Entwurf. Gemeinsame Textlisten besitzen eigene Owner-/Member-Rechte und einen vom Kochbuch unabhängigen Lebenszyklus. Die bestehenden Konten werden ausdrücklich eingeladen; erst Annahme gewährt Zugriff.
+Mehrere angenommene Mitglieder pflegen Textartikel einer unabhängigen Liste. Kochbuchrechte und Kontoadministration gewähren keinen Listeninhalt; eine offene Einladung ebenfalls nicht.
 
-- [Umfang, Rollen und Benutzerablauf](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/docs/shared-shopping-list-review/docs/projekt/SHARED-SHOPPING-LISTE.md)
-- [Sechs User Stories mit Akzeptanzkriterien](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/docs/shared-shopping-list-review/docs/projekt/user-stories/SHARED-SHOPPING.md)
-- [Wireframes WF-08 bis WF-10](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/docs/shared-shopping-list-review/docs/projekt/wireframes/SHARED-SHOPPING.md)
-- [Bestehende API](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/docs/shared-shopping-list-review/docs/projekt/SHARED-SHOPPING-API.md)
+| Aspekt | Regel |
+|---|---|
+| Owner und Member | Artikel lesen, ergänzen, bearbeiten, als gekauft markieren und entfernen |
+| Owner | Liste umbenennen/löschen, Mitglieder und Einladungen verwalten, Eigentum übertragen |
+| Schutz | Eintragsversion und 15 Sekunden Reservierung ohne Verlängerung |
+| Wiederherstellung | Fünf Sekunden für den ursprünglichen löschenden Nutzer |
+| Wiederholung | Gleiche Operations-ID und Nutzlast; aktuelle Rechte weiterhin erforderlich |
+| Aktualisierung | HTTP-Datenstand; SignalR-Invalidierung mit erneutem autorisiertem Lesen |
 
-Bearbeitungsschutz: 15 Sekunden ohne Verlängerung; Undo: fünf Sekunden. Ungewisse Aktionen werden mit identischer Operations-ID/Payload wiederholt. HTTP schreibt, SignalR/LongPolling invalidiert; Fokus/Reconnect und sichtbarer 30-Sekunden-Refresh reparieren verpasste Benachrichtigungen. Rezeptübernahme, Mengenaggregation und Offline-Schreiben sind nicht implementiert.
+Keine Rezeptübernahme, Mengenaggregation, Offline-Warteschlange oder Wiederherstellung lokaler Entwürfe nach Neuladen. Gesamtlöschung überstimmt Reservierungen und ist dauerhaft.
 
-Die Main-Übernahme ist im [aktuellen Prüfbericht](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/docs/shared-shopping-list-review/docs/verification/shared-shopping-main.md) belegt. Ein API-Prozess wird unterstützt; PostgreSQL und echte Geräte wurden nicht neu abgenommen.
+## Anforderungen und Nachweise
+
+[UC-05 in der Vision](Vision.md) · [US-09 bis US-14](../user-stories/SHARED-SHOPPING.md) · [API-16 bis API-35](API-Entwurf.md) · [WF-08 bis WF-10](Wireframes.md) · [QS-06 bis QS-08](Utility-Tree.md).
+
+[Produktumfang und Rollen](../SHARED-SHOPPING-LISTE.md), [Betriebsregeln](../../shared-shopping-lists.md) und [Main-Prüfung](../../verification/shared-shopping-main.md) enthalten Details. Automatisierte lokale Nachweise ersetzen keine Geräte- oder Produktionsabnahme.

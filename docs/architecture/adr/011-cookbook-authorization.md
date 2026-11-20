@@ -1,35 +1,35 @@
-# ADR 011: Eindeutige Ownership und zentrale Cookbook-Autorisierung
+# ADR 011: Eindeutiges Eigentum und zentrale Kochbuchrechte
 
-Status: umgesetzt; die spätere Consent-Erweiterung und ausdrücklich beauftragte Cookbook-Löschung sind in [ADR 013](013-cookbook-consent-and-profiles.md) dokumentiert.
+Status: umgesetzt; [ADR 013](013-cookbook-consent-and-profiles.md) ergänzt Zustimmung und Kochbuchlöschung.
 
 ## Kontext
 
-Ein Rezept gehört genau einem Cookbook. Globale Account-Verwaltung darf keinen automatischen Zugriff auf private Inhalte gewähren. Mitgliedschaften können sich ändern, während ein Editor geöffnet ist.
+Ein Rezept gehört genau einem Kochbuch. Globale Kontoadministration gewährt keinen Inhaltszugriff; Rechte können sich während einer Bearbeitung ändern.
 
 ## Alternativen
 
-Doppelte Owner-Mitgliedschaft plus Owner-Spalte; globale Administrator-Vollmacht; Rollen im Cookie; allgemeine Permission-Engine; separate Mandantendatenbanken; lose Autorisierungsprüfung außerhalb einer späteren Schreibtransaktion.
+Doppelte Owner-Mitgliedschaft, Administratorvollmacht, Rollen im Cookie, allgemeine Rechteplattform, getrennte Mandantendatenbanken oder Rechteprüfung außerhalb der Schreibtransaktion.
 
 ## Entscheidung und Begründung
 
-`Cookbook.OwnerUserId` ist die einzige Ownership-Quelle. `CookbookMembership` speichert ausschließlich Editor/Viewer (Composite-Key, Role-Check-Constraint), Owner wird abgeleitet. Domain-`CookbookPermissions` definiert Read/Write/Manage; unbekannte Enumwerte gewähren nichts. Owner bleibt unveränderlich und kann nicht austreten. Accounts und Cookbook-Rollen sind getrennt; alle aktiven Konten dürfen eigene Books erstellen.
+`Cookbook.OwnerUserId` ist die einzige Eigentumsquelle. `CookbookMembership` speichert nur Editor/Viewer mit zusammengesetztem Schlüssel und Rollen-Constraint. `CookbookPermissions` definiert Lesen/Schreiben/Verwalten; unbekannte Werte gewähren nichts. Owner ist unveränderlich und kann nicht austreten. Jedes aktive Konto darf eigene Kochbücher erstellen.
 
-`CookbookAccess` liest aktive Identität und aktuelle Mitgliedschaft aus SQLite. Recipe- und Image-Operationen verwenden diese gemeinsame Regel und filtern zusätzlich nach Cookbook-ID. URLs sind `/api/cookbooks/{cookbookId}/recipes/{id}`; Body-IDs können keinen Umzug bewirken. Kein EF-/Identity-Modell wird serialisiert. Offenlegung: 401 ohne Sitzung, 404 außerhalb zugänglicher Cookbooks, 403 bei fehlender Fähigkeit innerhalb eines zugänglichen Cookbooks.
+`CookbookAccess` liest aktuelle Identität/Mitgliedschaft. Rezept-/Bildabfragen filtern zusätzlich nach Kochbuch-ID; Routen verwenden `/api/cookbooks/{cookbookId}/recipes/{id}`. Body-IDs erlauben keinen Umzug. Kein Identity-/EF-Modell wird serialisiert. Ohne Sitzung 401, außerhalb zugänglicher Ressourcen 404, bei unzureichender Rolle innerhalb des Kochbuchs 403.
 
-Jeder sicherheitsrelevante Write startet Serializable/SQLite `BEGIN IMMEDIATE` vor der Prüfung und committet Berechtigung und Änderung in einer Reihenfolge mit Membership-/Account-Änderungen. Für mehrere dadurch zusammengehörige Statements genügt die bisherige implizite einzelne SaveChanges-Transaktion nicht mehr. Bereits autorisierte Writes dürfen vor einem wartenden Widerruf abschließen; spätere Writes sehen neue Rechte. Dies implementiert keine allgemeine Konflikterkennung für gleichzeitige Rezeptbearbeitung.
+SQLite-`BEGIN IMMEDIATE` beginnt vor Rechteprüfung; Änderung und Prüfung stehen dadurch in derselben Reihenfolge wie Rechteänderungen. Ein bereits autorisierter Schreibzugriff darf vor wartendem Entzug abschließen; der nächste sieht neue Rechte. Versionskonflikte sind eine separate Entscheidung ([ADR 014](014-optimistic-concurrency.md)); PostgreSQL erhält diese Reihenfolge über [ADR 017](017-cloud-deployment.md).
 
 ## Konsequenzen
 
-SQLite serialisiert Writes. Owner-Deaktivierung löscht nichts; aktive Mitglieder behalten ihre Rollen und Inhalte. Reaktivierung benötigt neue Anmeldung. Images bleiben private DB-Blobs; alle API-Antworten no-store, keine ungeschützten Conditional-304-Pfade. Importe bleiben aktive-user-geschützte Draft-Generierung ohne Persistenz; Speichern prüft die Zielbookrechte neu.
+Deaktivierung des Owners löscht keine Inhalte; aktive Mitglieder behalten ihre Rechte. Reaktivierung verlangt neue Anmeldung. Bilder sind private DB-Blobs; API-`no-store` und autorisierte bedingte Bildabfragen verhindern Umgehung. Import erzeugt nur einen Entwurf; Speichern prüft Rechte am Zielkochbuch erneut.
 
-Angular besitzt `SessionState` als einzige Benutzerzustandsquelle. HTTP-Requests werden bei Sessionwechsel abgebrochen; Epoch-Prüfungen verhindern nachträgliche Promise-Wiederbefüllung. `CookbookContext` ist Navigation/Anzeige, keine Autorität. Viewer-UI ist read-only; Serverprüfungen bleiben maßgeblich. Bei 403/404 im Editor bleiben Eingaben/Fotos erhalten und die Navigation fragt weiter nach ungesicherten Änderungen. Expliziter Logout/Accountwechsel löscht private Daten. Ein abgelaufenes Login allein verwirft keine ungesicherten Texte.
+Clientkontext ist keine Autorität. Sitzungswechsel beendet Requests; Epoch-Prüfungen verhindern spätes Wiederbefüllen privater Zustände. Rechteverlust erhält lokale Eingaben/Fotos kopierbar, ausdrücklicher Kontowechsel leert sie. Sitzungsablauf allein verwirft keine ungesicherten Texte.
 
-Diese Grenze kann spätere Shopping-List-/Cooking-Session-Operationen schützen; solche Features sind nicht implementiert. Keine Organisationen, Ownership-Transfers oder veränderbaren Rollenmodelle.
+Einkaufslisten haben eigene Rechte und Eigentumsübertragung ([ADR 015](015-shared-shopping-lists.md)); Kochbuchübertragung, Organisationen und konfigurierbare Rollen bleiben außerhalb des Umfangs.
 
 ## Verifikation
 
-HTTP-Tests mit zwei Ownern, Editor, Viewer, Außenstehendem und Administrator prüfen CRUD, Listen/Suche, Bilder, falsche Nested-ID, Legacy-Routen, Rollenänderungen, Austritt und Account-Deaktivierung. Ein realer SQLite-Test pausiert nach dem Permissions-Read und zeigt, dass ein paralleler Downgrade den früheren Write nicht überholt. Der nächste Write erhält 403. Angular prüft Rollen-/Admin-Sichtbarkeit, Guards und Session-/Editor-Lebenszyklus.
+HTTP mit Owner, Editor, Viewer, Außenstehendem und fremdem Administrator prüft Daten/Bilder, Suche, falsche verschachtelte IDs, alte Routen, Rollenänderungen, Austritt und Deaktivierung. SQLite-Interceptor pausiert nach Rechteprüfung: parallele Herabstufung überholt den autorisierten Schreibzugriff nicht, nächster Zugriff erhält 403. Clienttests prüfen Rollenanzeige, Navigation und Sitzungslebenszyklus.
 
 ## Erneut entscheiden, wenn
 
-Ownership-Transfer, mehrere Cookbooks pro Rezept, konfigurierbare Rechte oder größere Schreibkonkurrenz konkret verlangt werden. Die aktuelle Grenze rechtfertigt weder Microservices noch eine generische Policy-Engine.
+Kochbuchübertragung, mehrere Kochbücher pro Rezept, konfigurierbare Rechte oder größere Schreiblast benötigt werden.

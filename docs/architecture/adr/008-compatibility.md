@@ -1,6 +1,6 @@
 # ADR 008: Kompatibilität vor kosmetischer Vereinheitlichung
 
-Status: als Refactoring-Entscheidung historisch umgesetzt. Die notwendigen Account-/Cookbook-Vertragsänderungen sind ausdrücklich in [ADR 012](012-account-upgrade.md) dokumentiert.
+Status: als Refactoring-Entscheidung historisch umgesetzt. Die notwendigen Konto-/Cookbook-Vertragsänderungen sind ausdrücklich in [ADR 012](012-account-upgrade.md) dokumentiert.
 
 ## Kontext
 
@@ -20,7 +20,7 @@ Relative DataDirectory-Werte, Cookies und vorhandene Installationen dürfen durc
 
 ## Konsequenzen
 
-Das API-Verzeichnis weicht bewusst vom illustrativen Zielpfad Recipoke.Api ab. Historische CLR-Typnamen im EF-Snapshot werden angepasst; historische SQL-Operationen werden nicht umgeschrieben.
+Das API-Verzeichnis weicht bewusst vom illustrativen Zielpfad Recipoke.Api ab. Historische CLR-Typnamen im EF-Datenstand werden angepasst; historische SQL-Operationen werden nicht umgeschrieben.
 
 ## Verifikation
 

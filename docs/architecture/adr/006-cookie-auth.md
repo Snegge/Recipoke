@@ -16,7 +16,7 @@ Cookie, Auth-Scheme, Hashprüfung, Data-Protection-Identität und X-RecipeAtlas 
 
 ## Begründung
 
-Vorhandene Sitzungen und Konfiguration bleiben verwendbar. Es entsteht keine neue Tokenablage im Browser und kein nicht angeforderter Account-Lebenszyklus.
+Vorhandene Sitzungen und Konfiguration bleiben verwendbar. Es entsteht keine neue Tokenablage im Browser und kein nicht angeforderter Konto-Lebenszyklus.
 
 ## Konsequenzen
 

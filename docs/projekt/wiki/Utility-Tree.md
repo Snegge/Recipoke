@@ -1,10 +1,10 @@
 # Utility Tree
 
-Fünf Qualitätsszenarien für den bestehenden Recipoke-Stand. Struktur und Bewertung folgen dem lokalen Szenario-Spickzettel (lokale Quelle: `Hochschulvorlagen/Szenario-Spickzettel v02.pdf`; nicht veröffentlicht): Quelle, Stimulus, Artefakt, Umgebung, Antwort und Antwortmaß; Bedeutung/Risiko jeweils H, M oder L. **Alle Zahlen sind ungemessene Zielvorgaben**, keine nachträglich erfundenen Messergebnisse. Aufwand meint Nettoarbeitszeit einer mit dem Projekt vertrauten Person einschließlich zugehöriger Tests und Dokumentation.
+Acht Qualitätsszenarien mit Quelle, Stimulus, Umgebung, Artefakt, Reaktion und Maß; Bedeutung/Risiko: H, M oder L. Aufwands- und Antwortzeitangaben sind Ziele, keine Messwerte. 15 Sekunden Reservierung und fünf Sekunden Wiederherstellung sind bestehende Produktregeln. Aufwand umfasst Umsetzung, Tests und Dokumentation. Vorlage: [Q-01](../nachweise/QUELLEN.md#q-01--produkt-vorlagen-und-architektur).
 
 ```mermaid
 flowchart TD
-  Q[Qualität] --> M[Modifiability / Änderbarkeit]
+  Q[Qualität] --> M[Änderbarkeit]
   M --> M1[Einheit ergänzen ohne Fachumbau]
   M1 --> S1[QS-01 · H/M]
   M --> M2[Website-Importformat lokal ergänzen]
@@ -18,6 +18,12 @@ flowchart TD
   Q --> U[Benutzbarkeit]
   U --> U1[Portionen mobil verständlich ändern]
   U1 --> U2[QS-05 · H/M]
+  S --> S5[Listenzugriff bewusst freigeben]
+  S5 --> S6[QS-06 · H/H]
+  R --> R3[Gemeinsame Textänderungen schützen]
+  R3 --> R4[QS-07 · H/H]
+  R --> R5[Ungewisse Aktion sicher wiederholen]
+  R5 --> R6[QS-08 · H/M]
 ```
 
 ## QS-01 – Eine zusätzliche Zutateneinheit ergänzen
@@ -31,7 +37,7 @@ flowchart TD
 | Reaktion | Einheit über vorhandene Einheitenquelle und Synchronisation ergänzen; Editor und Validierung akzeptieren sie, alte Einheiten und Zutaten bleiben unverändert |
 | Messbares Reaktionsmaß | **Ziel:** höchstens 4 Stunden; Änderungen nur im Einheiten-/Mengenbereich sowie dessen Vertragsartefakten/Tests; 0 Schema-/Migrationsänderungen; 100 % bestehender Mengenfixtures weiterhin erfolgreich; mindestens ein neuer gültiger und ein ungültiger Einheitenfall geprüft |
 
-**Bedeutung H / Risiko M:** Zutaten sind zentral; die replizierten Einheiten-/Parsingregeln in zwei Repositories erhöhen das Drift-Risiko. Basis im Code vorhanden: [Q-06](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/main/docs/projekt/nachweise/QUELLEN.md#q-06--kochen-und-lokale-interaktion) und vorhandene Vertragssynchronisation. Die Beispielanforderung ist **vorgeschlagene Verbesserung**, keine zugesagte neue Einheit. Bezug: [US-04](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/4), [US-05](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/5). Nachweis später: Diff der betroffenen Bereiche, Arbeitszeit und Fixture-Ergebnisse. Keine Umsetzung hier.
+**Bedeutung H / Risiko M:** Mengen sind zentral; replizierte Regeln bergen Abweichungsrisiken. `bunch` ist ein Änderungsszenario, keine beschlossene Einheit. Bezug: US-04/US-05, [Q-06](../nachweise/QUELLEN.md#q-06--kochen-und-lokale-interaktion). Nachweis: Arbeitszeit, Änderungsumfang und Testdatenvergleich.
 
 ## QS-02 – Ein weiteres strukturiertes Website-Rezeptformat unterstützen
 
@@ -44,7 +50,7 @@ flowchart TD
 | Reaktion | Erkennung im bestehenden Website-Adapter ergänzen; Entwurf und Review-Hinweise im bisherigen Format liefern; Schutz gegen unzulässige Zieladressen bleibt bestehen |
 | Messbares Reaktionsmaß | **Ziel:** höchstens 1 Arbeitstag (8 Stunden); höchstens ein produktives Featuremodul (`RecipeImports`) betroffen, zugehörige Tests/Dokumentation ausgenommen; 0 Änderungen am Auth-, Shopping-, Rezeptpersistenz- oder Frontend-Vertrag; alle bisherigen deterministischen Importfälle erfolgreich, neuer positiver und defekter Fixture-Fall ergänzt |
 
-**Bedeutung M / Risiko M:** Import ist Erweiterung, die bereits getrennten Adapter begrenzen Änderungen; unzuverlässige Quellformate und Parserfehler bleiben Risiken. Basis: [Q-07](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/main/docs/projekt/nachweise/QUELLEN.md#q-07--erweiterungen), `Features/RecipeImports/Infrastructure/Website/`. Änderungssituation **vorgeschlagen**, Erweiterungsbasis **im Code vorhanden**. Bezug: [EPIC-01](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/10), anschließender Save [US-04](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/4). Nachweis später: Arbeitszeit, Modul-Diff und deterministische Regression. Kein automatischer Wechsel des Textmodells.
+**Bedeutung M / Risiko M:** Getrennte Adapter begrenzen Änderungen, externe Formate bleiben unsicher. Bezug: EPIC-01/US-04, [Q-07](../nachweise/QUELLEN.md#q-07--erweiterungen). Nachweis: Arbeitszeit, Moduländerung und deterministische Regression; kein Modellwechsel.
 
 ## QS-03 – Zugriff mit fremden Rezeptkennungen abwehren
 
@@ -53,24 +59,24 @@ flowchart TD
 | Quelle des Stimulus | Angemeldetes Konto ohne Mitgliedschaft im betroffenen Kochbuch |
 | Stimulus | Abruf eines privaten Rezepts mit bekannter fremder cookbookId/recipeId |
 | Umgebung | Online-Normalbetrieb, aktive Sitzung, Kochbuch gehört einem anderen Testkonto; Client kennt die IDs, besitzt aber keine Inhaltsrechte |
-| Betroffenes Artefakt | CookbookAccess, Rezept-/Bild-Leseendpunkte, Antworten und private UI-Zustände |
+| Betroffenes Artefakt | CookbookAccess, Rezept-/Bild-Leseendpunkte und Antworten |
 | Reaktion | Zugriff abweisen, keine Rezeptfelder oder Bildbytes ausliefern; globale Administratorrolle verschafft keine Ausnahme |
 | Messbares Reaktionsmaß | **Ziel:** 100 % einer Matrix aus Nichtmitglied und Administrator-ohne-Mitgliedschaft gegen Liste, Detail und Bild werden abgewiesen (6 Fälle); 0 private Felder/Bildbytes in Antworten; 0 private Inhalte nach Accountwechsel aus altem UI-Zustand |
 
-**Bedeutung H / Risiko H:** Persönliche Rezepte/Bilder und Mehrkontennutzung machen eine einzige Rechteumgehung gravierend; die Abdeckung muss auch Bildpfade und Frontend-Zustände erfassen. Mechanismen **im Code vorhanden**, aktuelle Messung offen. [Q-02](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/main/docs/projekt/nachweise/QUELLEN.md#q-02--routen-und-sitzungen), [Q-03](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/main/docs/projekt/nachweise/QUELLEN.md#q-03--kochbuchkontext-und-rechte). Bezug: [US-01](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/1), [US-02](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/2), [US-03](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/3), [US-07](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/7), [EPIC-02](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/11). Nachweis später mit synthetischen Konten, ohne echte private Daten im Bericht.
+**Bedeutung H / Risiko H:** Ein Rechtefehler kann private Rezepte/Bilder offenlegen. Bezug: US-01 bis US-03/US-07, [Q-02](../nachweise/QUELLEN.md#q-02--routen-und-sitzungen), [Q-03](../nachweise/QUELLEN.md#q-03--kochbuchkontext-und-rechte). Mechanismus vorhanden; Szenariomatrix erneut mit synthetischen Konten prüfen.
 
-## QS-04 – Einen veralteten Rezept-Save ohne Datenverlust behandeln
+## QS-04 – Einen veralteten Rezept-Speicherauftrag ohne Datenverlust behandeln
 
 | Teil | Szenario |
 |---|---|
 | Quelle des Stimulus | Zweiter Bearbeiter eines bereits geöffneten Rezepts |
-| Stimulus | Save mit v1, nachdem ein anderer berechtigter Nutzer v2 gespeichert hat |
-| Umgebung | Zwei Online-Sitzungen im selben Kochbuch, beide schreibberechtigt; gewöhnliche Verbindung, v2 existiert bereits vor dem zweiten Save |
-| Betroffenes Artefakt | Recipe.Version, UpdateRecipe/Transaktion, Editor-Baseline und Konfliktvergleich |
-| Reaktion | Veralteten Save ablehnen; lokalen Entwurf erhalten und aktuellen Serverstand zum expliziten Vergleich laden; erst bewusster neuer Save schreibt |
-| Messbares Reaktionsmaß | **Ziel:** bei 20 deterministischen Wiederholungen 0 stille Überschreibungen von v2 und 0 verlorene lokale Feldgruppen; 0 automatische PUTs durch bloßes Übernehmen einer Konfliktauswahl; exakt ein neuer Save erst nach ausdrücklicher Bestätigung durch den Nutzer |
+| Stimulus | Speichern mit v1, nachdem ein anderer berechtigter Nutzer v2 gespeichert hat |
+| Umgebung | Zwei Online-Sitzungen im selben Kochbuch, beide schreibberechtigt; gewöhnliche Verbindung, v2 existiert bereits vor dem zweiten Speichern |
+| Betroffenes Artefakt | Recipe.Version, UpdateRecipe und Schreibtransaktion |
+| Reaktion | Veraltete Änderung atomar ablehnen; aktuelle Daten nur über autorisierten GET liefern. Der Client erhält seinen Entwurf und vergleicht vor einem neuen Schreibauftrag |
+| Messbares Reaktionsmaß | **Ziel:** bei 20 deterministischen Wiederholungen 0 stille Überschreibungen von v2 und 0 verlorene lokale Feldgruppen; 0 automatische PUTs durch bloßes Übernehmen einer Konfliktauswahl; exakt ein neuer Speicherauftrag erst nach ausdrücklicher Bestätigung durch den Nutzer |
 
-**Bedeutung H / Risiko H:** Bereits vorhandenes Teilen macht den Schutz auch für den Core notwendig. Getrennte Text-/Bildrequests und asynchrone Antworten erschweren den Zustand. Mechanismus **im Code vorhanden**, historische Berichte kein aktuelles Messergebnis. [Q-05](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/main/docs/projekt/nachweise/QUELLEN.md#q-05--editor-bild-und-konflikte). Bezug: [US-06](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/6), [US-07](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/7), [EPIC-02](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/11). Nachweis später: Requestprotokoll und Vergleich von Serverstand/lokalem Entwurf.
+**Bedeutung H / Risiko H:** Geteilte Rezepte benötigen atomaren Konfliktschutz, auch bei getrennten Text-/Bildaufrufen. Bezug: US-06/US-07, [Q-05](../nachweise/QUELLEN.md#q-05--editor-bild-und-konflikte). Nachweis: Requestfolge und unveränderte Gewinnerdaten; historische Berichte ersetzen keine neue Messung.
 
 ## QS-05 – Portionsanpassung auf einem kleinen Bildschirm verstehen
 
@@ -81,20 +87,47 @@ flowchart TD
 | Umgebung | Mobile Ansicht 390 × 844 CSS-Pixel; Rezept und Bild geladen; fünf Testpersonen, keine Bedienhilfe während der Aufgabe |
 | Betroffenes Artefakt | WF-05, Portionsfeld, Mengenanzeige und lokale Checkliste |
 | Reaktion | Die Nutzer finden die Portionswahl, sehen die verdoppelte Menge und erkennen, dass das Grundrezept unverändert bleibt |
-| Messbares Reaktionsmaß | **Ziel:** mindestens 4 von 5 Personen schließen in höchstens 30 Sekunden ab und beantworten anschließend „Wurde das gespeicherte Rezept verändert?“ korrekt; 0 horizontales Scrollen bei 390 Pixeln; Bedienelemente mindestens 44 × 44 CSS-Pixel; 0 Backend-Writes durch die Anpassung |
+| Messbares Reaktionsmaß | **Ziel:** mindestens 4 von 5 Personen schließen in höchstens 30 Sekunden ab und beantworten anschließend „Wurde das gespeicherte Rezept verändert?“ korrekt; 0 horizontales Scrollen bei 390 Pixeln; Bedienelemente mindestens 44 × 44 CSS-Pixel; 0 Backend-Schreibzugriffe durch die Anpassung |
 
-**Bedeutung H / Risiko M:** Mobile Kochsituation ist Teil der Vision; fehlende Eingaberückmeldung kann falsche Mengen nahelegen. Lokale Skalierung **im Code vorhanden**, verständlicher Invalid-Hinweis UX-02 **vorgeschlagen**. Bezug: [US-05](https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/5), [WF-05](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/Wireframes#wf-05--rezept-lesen-und-kochen). Fünf Personen sind eine pragmatische formative Prüfung, kein repräsentativer statistischer Nachweis. Kein Usability-Test in diesem Auftrag durchgeführt.
+**Bedeutung H / Risiko M:** Mengen müssen verständlich bleiben, ohne das Original zu ändern. Ergänzende Clientprüfung zu US-05/[WF-05](Wireframes.md#wf-05--rezept-lesen-und-kochen); UX-02 bleibt Vorschlag. Fünf Personen liefern formative, keine repräsentative Evidenz. Prüfung offen.
 
-QS-03 und QS-04 stehen wegen H/H bei späterer Absicherung zuerst. Modifiability erhält zwei konkrete Szenarien; Performance-Zahlen ohne belastbares Lastprofil werden hier bewusst nicht erfunden. Die vorhandenen Architekturentscheidungen werden durch diese Ziele bewertet, nicht implementierend geändert.
+H/H-Szenarien zuerst absichern. Durchsatzziele benötigen ein belastbares Lastprofil; hier werden keine erfunden.
 
-## Ergänzung: Qualität der gemeinsamen Einkaufsliste
+## QS-06 – Listenzugriff erst nach Annahme freigeben
 
-| Qualität | Szenario und beobachtbares Ergebnis |
+| Teil | Szenario |
 |---|---|
-| Zugriffsschutz | Eine noch nicht angenommene Einladung oder Cookbook-Mitgliedschaft erlaubt keinen Listeninhalt. Nach Entzug enden weitere Zugriffe. |
-| Änderungsintegrität | Zwei Personen bearbeiten denselben Artikel: eine 15-Sekunden-Reservierung und Versionsprüfung verhindern stilles Überschreiben; abgelaufener Schutz verlangt erneute Prüfung. |
-| Wiederholbarkeit | Antwort nach Commit verloren: identische Operations-ID/Payload bewirken beim Retry keinen zweiten Eintrag und kein erneutes Löschen nach Undo. |
-| Verständlichkeit | Nach Entfernen ist Undo fünf Sekunden sichtbar; bei Rechteverlust bleibt ungespeicherter Text kopierbar. |
-| Aktualität | Invalidierung, Fokus/Reconnect und sichtbarer 30-Sekunden-Refresh laden autorisierte Snapshots neu; keine garantierte Echtzeit-/Offline-Zusage. |
+| Quelle des Stimulus | Eingeladener Nutzer bzw. ehemaliges Mitglied |
+| Stimulus | Offene Einladung lesen oder nach Entzug erneut Listeninhalt anfordern |
+| Umgebung | Zwei aktive synthetische Konten; Einladung offen bzw. Mitgliedschaft entzogen |
+| Betroffenes Artefakt | ShoppingAccess, ShoppingReads und Einladungsantwort |
+| Reaktion | Inhalt erst nach Annahme erlauben; nach Entzug weitere Zugriffe abweisen, ungespeicherten Text lokal kopierbar erhalten |
+| Messbares Reaktionsmaß | **Ziel:** 0 erfolgreiche Inhaltszugriffe vor Annahme oder nach Entzug in den geprüften Fällen; 0 daraus entstandene Schreibwirkungen |
 
-Die aktuellen lokalen Tests belegen Teilaspekte dieser Szenarien. Echte Telefone, Produktionsbetrieb und PostgreSQL wurden nicht neu abgenommen.
+**Bedeutung H / Risiko H:** Eine offene oder widerrufene Freigabe darf keine Inhalte preisgeben. Bezug: US-10/US-14; [lokale Nachweise](../../verification/shared-shopping-main.md), keine Produktionsabnahme.
+
+## QS-07 – Gleichzeitige Textänderungen kontrollieren
+
+| Teil | Szenario |
+|---|---|
+| Quelle des Stimulus | Zwei angenommene Listenmitglieder |
+| Stimulus | Beide bearbeiten denselben Artikel; Schutz eines Entwurfs läuft ab |
+| Umgebung | Online-Liste mit einem gemeinsamen Eintrag und getrennten Browserkontexten |
+| Betroffenes Artefakt | ShoppingReservations, Eintragsversion und Transaktion |
+| Reaktion | Genau einen Bearbeiter reservieren; anderen Zugriff abweisen; nach Ablauf Text erhalten und neuen Schutz ausdrücklich verlangen |
+| Messbares Reaktionsmaß | **Ziel:** 15 Sekunden Schutz ohne Verlängerung als bestehende Produktregel; 0 stille Überschreibungen bei konkurrierender oder veralteter Änderung |
+
+**Bedeutung H / Risiko H:** Gleichzeitige Textänderung darf keine fremde Fassung überschreiben. Bezug: US-11/US-12; [lokale Nachweise](../../verification/shared-shopping-main.md).
+
+## QS-08 – Ungewisse Schreibantwort ohne Doppelwirkung wiederholen
+
+| Teil | Szenario |
+|---|---|
+| Quelle des Stimulus | Listenmitglied bei unterbrochener Antwort |
+| Stimulus | Server hat geschrieben, Antwort geht verloren; ein alter Löschauftrag trifft nach Rücknahme erneut ein |
+| Umgebung | Online-Betrieb mit künstlich verzögerter Antwort und kontrolliertem Wiederholung |
+| Betroffenes Artefakt | Operations-ID, Belege, verbrauchte IDs und Wiederherstellungsoperation |
+| Reaktion | Identische Aktion mit gleicher Nutzlast wiederholen; Originalwirkung bestätigen, bereits rückgängig gemachtes Löschen nicht erneut ausführen |
+| Messbares Reaktionsmaß | **Ziel:** Genau 1 fachliche Wirkung pro identischer Aktion; 0 erneute Löschungen nach erfolgreichem Rücknahme; fünf Sekunden Rücknahme als bestehende Produktregel |
+
+**Bedeutung H / Risiko M:** Antwortverlust darf weder doppelte Wirkung noch erneutes Löschen auslösen. Bezug: US-11/US-13; [lokale Nachweise](../../verification/shared-shopping-main.md).

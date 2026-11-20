@@ -1,4 +1,4 @@
-# Render Free + Neon: ausführbarer Operatorablauf
+# Render und Neon: Betriebsanleitung
 
 Dieser Ablauf startet mit einem leeren Anwendungsschema in dem bereits verknüpften Neon-Projekt `recipoke-prototype` (`late-dew-86285796`), Organisation Snegge (`org-proud-boat-81326343`), Frankfurt, Datenbankbranch `production`. Es wird kein weiteres Neon-Projekt erstellt. Die folgenden Neon-Schreibbefehle wurden bei der Implementierung **nicht** ausgeführt.
 
@@ -34,7 +34,7 @@ Status 2 bedeutet ausstehende Migrationen; bei einer noch nicht vorhandenen Date
 python scripts/cloud_env.py --env-file .env.local -- dotnet backend/RecipeAtlas.Api/bin/Release/net10.0/Recipoke.Api.dll --bootstrap-admin
 ```
 
-Username, Anzeigename und Passwort werden interaktiv abgefragt; Passwort nicht in Argumente schreiben. Erneutes Bootstrap ändert ein abgeschlossenes Setup nicht. Gezielte Recovery verwendet `--recover-admin`; sie widerruft frühere Sitzungen dieses Administrators. Es gibt keinen öffentlichen Bootstrap-Endpunkt.
+Benutzername, Anzeigename und Passwort werden interaktiv abgefragt; Passwort nicht in Argumente schreiben. Erneutes Bootstrap ändert ein abgeschlossenes Setup nicht. Gezielte Recovery verwendet `--recover-admin`; sie widerruft frühere Sitzungen dieses Administrators. Es gibt keinen öffentlichen Bootstrap-Endpunkt.
 
 ## 4. Schutzmaterial und lokales Image
 
@@ -48,33 +48,33 @@ python tests/cloud_integration.py --image recipoke:local --frontend ../RecipeAtl
 
 Die Zertifikatsdatei wird nur neu angelegt, nie überschrieben. Sie enthält ein zufälliges Passwort und ein base64-kodiertes PKCS#12 mit privatem Schlüssel; sicher außerhalb des Rechners sichern. Tests lesen niemals .env.local: sie erzeugen einen lokalen PostgreSQL-18-Container, zufällige Zugangsdaten, eigenes Zertifikat und frische App-Container. Sie entfernen nur ihre eindeutig benannten Testressourcen. Den Chromium-Pfad an das lokale System anpassen (Linux z.B. /usr/bin/google-chrome). Ohne --chromium meldet der Test den Browsercheck als ausgelassen. Der Release-Workflow verlangt ihn. Der Test erwartet die Release-DLL für Zertifikatsgenerierung und installierte Frontend-Abhängigkeiten (`npm ci`).
 
-Build-Layout: Staging-Wurzel mit `backend/backend/RecipeAtlas.Api`, `backend/backend/Recipoke.Domain`, `backend/tools`, `frontend/src`, `frontend/public` und den ausdrücklich kopierten Build-/Lockdateien. Das Skript erzeugt dieses Layout in einem temporären Verzeichnis. `deploy/Render.Dockerfile` wird dort als Dockerfile verwendet. Es gibt keine COPY-Zugriffe außerhalb des Kontexts. Ein lokaler Build verwendet den aktuellen Arbeitsbaum; erst ein sauberer, committeter Checkout stimmt exakt mit den SHA-Labels ueberein. Der Release-Workflow verwendet saubere Checkouts. Ziel linux/amd64; Runtime-Benutzer app, beschreibbar benötigt wird nur das temporäre Verzeichnis `/tmp` für bestehende Importprozesse. Keine Build-Werkzeuge im Runtime-Image; Python/yt-dlp/Node sind bestehende Import-Laufzeitabhängigkeiten.
+`scripts/build_cloud.py` erzeugt einen temporären, ausdrücklich begrenzten Kontext beider Checkouts für `deploy/Render.Dockerfile`; keine Dateien außerhalb des Kontexts. Lokale Arbeitsbaumänderungen stimmen erst nach Commit mit SHA-Labels überein; der Release verwendet saubere Checkouts. Ziel: linux/amd64, Benutzer `app`, Schreibbedarf nur `/tmp`. Python/yt-dlp/Node sind Import-Laufzeitabhängigkeiten, keine zusätzlichen Buildwerkzeuge im Laufzeitimage.
 
 ## 5. GitHub-Voraussetzungen
 
-Workflow `.github/workflows/release-cloud.yml` zuerst durch normalen Review auf den Default-Branch bringen. workflow_dispatch wird normalerweise erst dort entdeckt. Diese Aufgabe merged oder pusht nichts.
+Vor Nutzung `.github/workflows/release-cloud.yml` nach Review in den Standardbranch übernehmen; `workflow_dispatch` wird dort entdeckt. Die Anleitung führt keinen Release aus.
 
 Environments konfigurieren:
 
-- `release-source`: nur Default-Branch-Workflow zulassen, Required Reviewers. Secret FRONTEND_READ_TOKEN mit ausschließlich Contents:read für Snegge/RecipeAtlasFrontend (Fine-grained PAT oder GitHub-App-Token). Variable TRUSTED_FRONTEND_REF standardmäßig main, nur administrativ auf einen geschützten Release-Ref ändern. Beide Eingaben müssen vollständige 40-stellige Commit-SHAs sein und Vorfahren der jeweils vertrauten Referenz sein.
-- `release-publish`: Required Reviewers und Default-Branch-Beschränkung. GITHUB_TOKEN erhält nur in diesem Job packages:write; keine persönliche Publish-PAT nötig. GHCR muss Actions-Packagezugriff erlauben.
-- `render-prototype`: Required Reviewers, Default-Branch-Beschränkung; nur hier RENDER_DEPLOY_HOOK_URL und optional Variable RENDER_HEALTH_URL hinterlegen.
+- `release-source`: nur Standardbranch-Workflow zulassen, verpflichtende Prüfer. Secret FRONTEND_READ_TOKEN mit ausschließlich Contents:read für Snegge/RecipeAtlasFrontend (Fine-grained PAT oder GitHub-App-Token). Variable TRUSTED_FRONTEND_REF standardmäßig main, nur administrativ auf einen geschützten Release-Ref ändern. Beide Eingaben müssen vollständige 40-stellige Commit-SHAs sein und Vorfahren der jeweils vertrauten Referenz sein.
+- `release-publish`: verpflichtende Prüfer und Standardbranch-Beschränkung. GITHUB_TOKEN erhält nur in diesem Job packages:write; keine persönliche Publish-PAT nötig. GHCR muss Actions-Packagezugriff erlauben.
+- `render-prototype`: verpflichtende Prüfer, Standardbranch-Beschränkung; nur hier RENDER_DEPLOY_HOOK_URL und optional Variable RENDER_HEALTH_URL hinterlegen.
 
-Workflow-Verifikation führt gewählten Code ohne Publish-/Deploy-Secrets aus. Checkout-Credentials werden nicht im Git-Config behalten. Veröffentlichung lädt ausschließlich das geprüfte Image-Artefakt. Keine PR-Trigger für Releases. Prüfer müssen beide konkreten SHAs freigeben; niemals untrusted Revisionen freigeben oder Environment-Schutz lockern.
+Workflow-Verifikation führt gewählten Code ohne Publish-/Deploy-Secrets aus. Checkout-Credentials werden nicht im Git-Config behalten. Veröffentlichung lädt ausschließlich das geprüfte Image-Artefakt. Keine PR-Trigger für Releases. Prüfer müssen beide konkreten SHAs freigeben; niemals nicht vertrauenswürdige Revisionen freigeben oder Environment-Schutz lockern.
 
 ## 6. Erstes Image veröffentlichen
 
-Nach Review/Default-Branch-Aufnahme manuell `Release combined application` starten. backend_revision/frontend_revision: die geprüften vollständigen Commit-SHAs; deploy=false. Der Workflow baut und prüft beide Checkouts, führt SQLite und PostgreSQL/Containerprüfungen aus und veröffentlicht erst danach nach GHCR.
+Nach Review/Übernahme in den Standardbranch manuell `Release combined application` starten. backend_revision/frontend_revision: die geprüften vollständigen Commit-SHAs; deploy=false. Der Workflow baut und prüft beide Checkouts, führt SQLite und PostgreSQL/Containerprüfungen aus und veröffentlicht erst danach nach GHCR.
 
-Die Summary enthält beide SHAs und `ghcr.io/snegge/recipeatlas@sha256:...`. Das Image erhält einen eindeutigen Tag aus beiden SHAs, Run-ID und Attempt. Kein latest-Release. Digest aus der Summary übernehmen; nicht einen mutable Tag als Rollback-Identität verwenden. Veröffentlichte Release-Images für Rollback behalten, keine automatische Package-Löschung konfigurieren.
+Die Zusammenfassung enthält beide SHAs und `ghcr.io/snegge/recipeatlas@sha256:...`. Das Image erhält einen eindeutigen Tag aus beiden SHAs, Lauf-ID und Versuch. Kein latest-Release. Digest aus der Zusammenfassung übernehmen; nicht einen veränderlichen Tag als Rollback-Identität verwenden. Veröffentlichte Release-Images für Rollback behalten, keine automatische Package-Löschung konfigurieren.
 
 ## 7. Render Existing Image erstellen
 
-In Render: New > Web Service > Existing Image. Exakten GHCR-Digest aus Schritt 6 eintragen, Name recipoke-prototype, Region Frankfurt, Instance Type Free, Health Check Path `/health`. Keine persistenten Disks oder Pre-Deploy-Commands. Render setzt PORT; das Image verwendet 10000 als Standard und bindet an 0.0.0.0. Startkommando des Images beibehalten. Noch vor dem ersten sinnvollen Start Runtime-Secrets konfigurieren; fehlende DB/Key-Konfiguration führt bewusst zum Abbruch.
+In Render: New > Web Service > Existing Image. Exakten GHCR-Digest aus Schritt 6 eintragen, Name recipoke-prototype, Region Frankfurt, Instance Type Free, Health Check Path `/health`. Keine persistenten Disks oder Pre-Deploy-Commands. Render setzt PORT; das Image verwendet 10000 als Standard und bindet an 0.0.0.0. Startkommando des Images beibehalten. Noch vor dem ersten sinnvollen Start Laufzeitgeheimnisse konfigurieren; fehlende DB/Key-Konfiguration führt bewusst zum Abbruch.
 
-## 8–10. Runtime-Konfiguration, privates GHCR, öffentliche URL
+## 8–10. Laufzeitkonfiguration, privates GHCR, öffentliche URL
 
-Bei privatem GHCR-Package in Render Registry-Credentials mit GitHub-Benutzer und Token für read:packages hinterlegen; bei privatem Repository Zugriff/SSO des Tokens berücksichtigen. Ein öffentliches Package kann anonym gezogen werden, würde jedoch das Image öffentlich zugänglich machen. Sichtbarkeit bewusst selbst wählen; diese Aufgabe ändert sie nicht.
+Bei privatem GHCR-Package in Render Registry-Credentials mit GitHub-Benutzer und Token für read:packages hinterlegen; bei privatem Repository Zugriff/SSO des Tokens berücksichtigen. Öffentliche Pakete sind anonym abrufbar; Sichtbarkeit ausdrücklich festlegen.
 
 Nach Festlegung der Render-URL (hier als konkret gewünschter Servicename https://recipoke-prototype.onrender.com; die tatsächlich von Render zugeteilte URL verwenden, falls abweichend):
 
@@ -102,7 +102,7 @@ Datei privat in Renders Environment-Einstellungen importieren. Sie enthält nur 
 | RENDER_DEPLOY_HOOK_URL | Release auf Render anstoßen | render-prototype, nur deploy=true | ja | Render Service Settings > Deploy Hook |
 | RENDER_HEALTH_URL | Versionierten Rollout prüfen | render-prototype, optional | nein | Öffentliche Service-URL plus /health |
 
-Keine Neon API-Credentials in Render oder Angular benötigt. PostgreSQL-Passwörter sind Runtime-Secrets, keine Build-Argumente.
+Neon-API-Zugangsdaten sind weder in Render noch im Client erforderlich. Datenbankpasswörter nur zur Laufzeit übergeben.
 
 ## 11–12. Deploy-Hook und erster Smoke
 
@@ -114,7 +114,7 @@ Nach dem ersten Start prüfen: `/health` 200, `/login` und direkte Frontend-Rout
 
 Tests mit exakten SHAs ausführen, DB/Keys sichern, notwendige Migrationen kontrolliert mit der passenden neuen Backend-DLL vor Veröffentlichung/Deployment ausführen. Für inkompatible Schemaänderungen Wartungsfenster planen, Schreibzugriffe stoppen und alte App-Version nicht parallel betreiben. Danach Workflow mit deploy=true starten oder publizierten Digest manuell in Render deployen. Bei Migrationfehlern kein Deployment. Nie SQLite-Migrationen auf PostgreSQL anwenden. `dotnet ef` benötigt jetzt `--context RecipeDb` oder `--context PostgresRecipeDb`.
 
-Das Image enthält alle aktuellen Angular-Chunks, die der Worker vorlädt. Alte Tabs können ihre gecachten Versionen weiterverwenden; bei Cache-Verlust nach Image-Wechsel fehlen alte Chunks und ein expliziter Reload kann nötig sein. Kein dauerhaftes Asset-Archiv in Render Free. Unsaved-Work-Schutz bleibt bestehen; vor Releases lange offene Tabs prüfen. Alte Images bleiben für Rollback verfügbar.
+Das Image enthält alle aktuellen Angular-Chunks, die der Worker vorlädt. Alte Tabs können ihre gecachten Versionen weiterverwenden; bei Cache-Verlust nach Image-Wechsel fehlen alte Chunks und ein expliziter Neuladen kann nötig sein. Kein dauerhaftes Asset-Archiv in Render Free. Unsaved-Work-Schutz bleibt bestehen; vor Releases lange offene Tabs prüfen. Alte Images bleiben für Rollback verfügbar.
 
 ## 14. Backups, Schlüsselrotation und Rollback
 

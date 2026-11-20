@@ -1,38 +1,66 @@
-# Wireframes: gemeinsame Einkaufsliste
+# Wireframes – Gemeinsame Einkaufsliste
 
-**Review-Entwurf, 20.11.2026.** Ergänzung zu den Core-Wireframes WF-01 bis WF-07. Die Bilder beschreiben die vorhandene Shopping-Oberfläche mit synthetischen Beispielen, auf Deutsch verkürzten Beschriftungen und D/E/L-Markierungen. Es handelt sich weder um neue Frontend-Implementierung noch um Screenshots.
+Stand: 20.11.2026. **Entwurf zur Prüfung, noch nicht gemergt.** Drei zusätzliche Ansichten decken US-09 bis US-14 der Erweiterung EPIC-03 ab. Grundlage ist der geprüfte Main-Stand; Anwendungscode wurde nicht verändert.
 
-**D** = angezeigte Backend-Daten; **E** = Auftrag/Eingabe an bestehende API; **L** = lokale Navigation. `*` kennzeichnet Pflichtfelder. Die mobile Skizze hat 390 px Inhaltsbreite; rechts stehen Daten- und Zustandszuordnungen. Desktop nutzt denselben Ablauf mit breiterer Darstellung und denselben Listen-/Settings-Tabs.
+**D** = Backend-Daten in der Anzeige · **E** = Eingabe/Auftrag an das Backend · **L** = nur lokal oder Navigation. Die Nummern gelten jeweils innerhalb eines Bildes. `*` kennzeichnet Pflichtfelder.
 
-## WF-08 – Übersicht und Einladungen
+Mobil: 390 px Inhaltsbreite mit Scrollen; Desktop-Schema rechts. Synthetische Daten, deutsche Beschriftung und Gestaltung wie WF-01 bis WF-07. Entwürfe, keine Anwendungs-Screenshots.
 
-![WF-08: Listenübersicht, eigene Einladungen und Formular zur Listenanlage](WF-08.png)
+## WF-08 – Einkaufslisten wählen
 
-[Editierbares SVG](WF-08.svg). Stories: [SL-01 und SL-02](../user-stories/SHARED-SHOPPING.md). Route: `/shopping-lists`.
+**Stories:** [US-09, US-10](../user-stories/SHARED-SHOPPING.md). Route: `/shopping-lists`.
 
-- D1: Listenname, Rolle, Vorschau und offene/gekaufte Anzahl aus `GET /api/shopping-lists`.
-- D2/E1: Eigene Einladungen aus `/api/shopping-list-invitations`; Annahme/Ablehnung mit ListVersion und Operations-ID. Vor Annahme keine Inhalte zeigen.
-- E2/L1: Liste erstellen und navigieren. Leerer/zu langer Name, Ladefehler und ungewisse Anlage bleiben korrigierbar; kein Erfolg ohne Bestätigung.
+![WF-08: Listenübersicht mit Vorschau, eigenen Einladungen und Formular zur Listenanlage](WF-08.png)
 
-## WF-09 – Gemeinsame Liste
+| Marker | Anzeige / Übertragung |
+|---|---|
+| D1 | `GET /api/shopping-lists` (API-16): `id`, `name`, `role`, `version`, `preview`, `activeCount`, `purchasedCount`. Keine Inhalte fremder Listen. |
+| D2 | `GET /api/shopping-list-invitations` (API-18): eigene Einladungen mit `id`, `listId`, `listName`, `ownerDisplayName`, `listVersion`. |
+| E1 | Einladung beantworten → API-20 mit `accept`, `expectedVersion`, `operationId`. Annahme schafft Mitgliedschaft; davor kein Inhaltszugriff. |
+| E2 | Liste anlegen → API-17 mit `listId`, `name`, `operationId`. Name maximal 100 Zeichen; leere Eingaben senden keinen erfolgreichen Auftrag. |
+| L1 | Karte öffnet `/shopping-lists/{listId}`; Ziel lädt API-22. Die Auswahl selbst ist kein Schreibzugriff. |
 
-![WF-09: Artikelliste mit Purchased-Sektion, Bearbeitungsschutz und Rücknahme](WF-09.png)
+Desktop: Übersicht mit Vorschaukarten und Einladungen; neue Liste unter dem Bestand. Leerer Bestand, Ladefehler und ungewisse Anlage werden getrennt dargestellt. Ein Wiederholung behält dieselbe Operations-ID und denselben Nutzlast.
 
-[Editierbares SVG](WF-09.svg). Stories: [SL-03 bis SL-05](../user-stories/SHARED-SHOPPING.md). Route: `/shopping-lists/:listId`, Tab **List**.
+## WF-09 – Gemeinsam einkaufen
 
-- D1/D3/E1/E2: Einträge ergänzen, abhaken/reaktivieren oder entfernen; Purchased bleibt getrennt sichtbar. Text maximal 500 Zeichen.
-- D2/E3: Reservierung, Bearbeiter und Ablaufzeit sind erkennbar. Nach 15 Sekunden nicht automatisch weiterschreiben: Text erhalten, aktuellen Stand prüfen, explizit neu reservieren. Speichern per Enter/Fokusverlust.
-- E4: Fünf Sekunden Undo für Artikelentfernung. Ein verspäteter Lösch-Retry darf den wiederhergestellten Artikel nicht erneut entfernen.
-- Zusätzliche Zustände: leer, lädt, reserviert durch andere Person, Konflikt, Antwort ungewiss, Reconnect und AccessLost. Bei Rechteverlust erscheint kopierbarer ungespeicherter Text anstelle weiterer Schreibaktionen. Kein Offline-Versprechen.
+**Stories:** [US-11, US-12, US-13](../user-stories/SHARED-SHOPPING.md). Route: `/shopping-lists/:listId`, Tab **List**.
 
-## WF-10 – Mitglieder und Einstellungen
+![WF-09: Gemeinsame Artikelliste mit Reservierungsanzeige, Purchased-Sektion und Rücknahme](WF-09.png)
 
-![WF-10: Owner-Ansicht mit Namen, Einladungen, Mitgliedern und Löschaktion](WF-10.png)
+| Marker | Anzeige / Übertragung |
+|---|---|
+| D1 | API-22: `name`, `role`, `version`, `items[]`, `members[]`; Artikel mit `id`, `text`, `purchased`, `version`. Offene und gekaufte Einträge bleiben getrennt sichtbar. |
+| D2 | `items[].editingBy` und `reservationExpiresAtUtc`: 15 Sekunden Schutz ohne automatische Verlängerung. Andere Einträge bleiben bearbeitbar. |
+| E1 | Artikel ergänzen → API-23 mit `id`, `text` (maximal 500 Zeichen), `operationId`. |
+| E2 | Reservieren → API-24 mit `token`, `expectedVersion`; Text speichern → API-25 mit Text, Token, Version und Operations-ID; freigeben → API-26. Enter/Fokusverlust speichert. |
+| E3 | Gekauft umschalten → API-27 mit `purchased`, `expectedVersion`, `operationId`. Kein Löschen des Artikels. |
+| E4 | Entfernen → API-28 mit `If-Match`, `X-Operation-Id`; fünf Sekunden Rücknahme → API-29 mit `deletionOperationId`, neuer `operationId`. |
+| L1 | Liste / Einstellungen wechseln innerhalb derselben Route. Die reine Tabwahl ist kein Schreibauftrag. |
 
-[Editierbares SVG](WF-10.svg). Stories: [SL-02 und SL-06](../user-stories/SHARED-SHOPPING.md). Gleiche Route, Tab **Settings**; keine erfundene zusätzliche Settings-Route.
+Desktop: dieselben Tabs mit breiterer Listenfläche. Bei Ablauf/Versionskonflikt bleibt der Entwurf erhalten; erst Stand prüfen und Schutz ausdrücklich neu erwerben. Bei Rechteverlust oder entfernter Liste keine weiteren Schreibzugriffe, Text kopierbar halten. Fokus nach Abhaken/Entfernen bleibt erreichbar. Kein Offline-Schreiben.
 
-- D1/D2/E1–E4: Name, Mitglieder, offene Einladungen, Owner-Übertragung, Entfernen und Widerrufen. Die Owner-Ansicht ist abgebildet; ein Member sieht keine Owner-Aktionen, kann aber selbst austreten.
-- E5: Gesamtlöschen mit abbrechbarer Bestätigung; eine Artikelreservierung verhindert es nicht. Owner-Austritt setzt Eigentumsübertragung voraus oder erfolgt durch bewusstes Löschen.
-- Tastatur: Tabs, Checkboxen und Aktionen müssen erreichbar sein; Fokus nach Artikelbewegung/-entfernung bleibt nutzbar. Bestätigung besitzt verständliche Beschriftung und Abbrechen. Lange Texte und echte Mobilgeräte bleiben Teil der manuellen Abnahme.
+## WF-10 – Mitglieder verwalten
 
-[API-Datenzuordnung](../SHARED-SHOPPING-API.md) · [Produktumfang](../SHARED-SHOPPING-LISTE.md) · [Aktuelle Testnachweise](../../verification/shared-shopping-main.md)
+**Stories:** [US-10, US-14](../user-stories/SHARED-SHOPPING.md). Route: `/shopping-lists/:listId`, Tab **Settings**.
+
+![WF-10: Owner-Einstellungen mit Mitgliedern, offenen Einladungen und Löschbestätigung](WF-10.png)
+
+| Marker | Anzeige / Übertragung |
+|---|---|
+| D1 | API-22: `members[].userId`, `username`, `displayName`, `role`. Owner und Member sehen ihre zugängliche Liste. |
+| D2 | API-22: offene `invitations[]` nur für den Owner. Noch keine angenommene Mitgliedschaft. |
+| E1 | Name ändern → API-30 mit `name`, `expectedVersion`, `operationId`. |
+| E2 | Einladen → API-19 mit `username`, `expectedVersion`, `operationId`; nur vorhandene aktive Konten. |
+| E3 | Mitglied entfernen → API-31 mit Versions-/Operationsheader; Eigentum übertragen → API-33 mit `newOwnerUserId`, Version und Operations-ID. Member-Austritt über API-32. |
+| E4 | Offene Einladung widerrufen → API-21 mit `If-Match`, `X-Operation-Id`. |
+| E5 | Gesamtlöschen nach Bestätigung → API-34 mit `If-Match`, `X-Operation-Id`; aktive Artikelreservierungen verhindern diese Owner-Aktion nicht. |
+| L1 | Tab und Bestätigungsdialog öffnen/abbrechen; kein Löschen vor Bestätigung. |
+
+Desktop: dieselben Einstellungen in breiterer Fläche; Löschbestätigung als Dialog. Member sehen keine Owner-Verwaltung, können selbst austreten. Owner übertragen vorher Eigentum oder löschen die Liste. Nach Entzug stoppen andere Clients weitere Zugriffe; ungespeicherter Text bleibt kopierbar. Abbrechen und bestätigende Aktion müssen per Tastatur erreichbar bleiben.
+
+## Quellen und editierbare Dateien
+
+Die SVGs neben den PNGs sind die editierbaren Originale. Keine externen Fonts, Bilder oder Skripte sind eingebettet. PNGs wurden mit installiertem Chrome aus den SVGs gerendert und visuell geprüft. Das Zeichnungsschema bleibt unverändert.
+
+[API-Entwurf](../SHARED-SHOPPING-API.md) · [Priorisierter Backlog](../BACKLOG.md) · [Main-Prüfbericht](../../verification/shared-shopping-main.md)

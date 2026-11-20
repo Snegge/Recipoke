@@ -1,6 +1,6 @@
 # ADR 005: SQLite und Bilder in derselben Datenbank
 
-Status: umgesetzt.
+Status: für lokale SQLite-Installationen umgesetzt; der spätere PostgreSQL-Cloud-Pfad ergänzt diese Entscheidung in [ADR 017](017-cloud-deployment.md).
 
 ## Kontext
 

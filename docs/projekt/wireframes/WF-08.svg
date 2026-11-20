@@ -1,1 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900" role="img" aria-labelledby="title desc"><title id="title">WF-08 – Übersicht und Einladungen</title><desc id="desc">SL-01 / SL-02. Review-Entwurf der bestehenden Shopping-Funktion; mobile Ansicht und Daten-/Aktionszuordnung.</desc><style>text{font-family:Arial,Helvetica,sans-serif;fill:#202933}rect{stroke-width:1.2}</style><rect x="0" y="0" width="1100" height="900" rx="9" fill="#f7f8fa" stroke="#c7ced5"/><text x="40" y="39" font-size="13">RECIPOKE / SHARED SHOPPING · REVIEW-ENTWURF</text><text x="40" y="83" font-size="28">WF-08  Übersicht und Einladungen</text><text x="40" y="116" font-size="14">SL-01 / SL-02 · bestehender Online-MVP · 20.11.2026</text><rect x="40" y="150" width="390" height="650" rx="9" fill="#fff" stroke="#c7ced5"/><text x="64" y="187" font-size="22">←  Einkaufsliste</text><rect x="64" y="218" width="342" height="124" rx="9" fill="#fff" stroke="#c7ced5"/><text x="80" y="246" font-size="16">D1  Wocheneinkauf · Owner</text><text x="80" y="273" font-size="16">3 offen · 2 gekauft</text><text x="80" y="300" font-size="16">Milch, Brot, Äpfel …</text><text x="80" y="327" font-size="16">L1  Liste öffnen →</text><rect x="64" y="366" width="342" height="148" rx="9" fill="#edf5fa" stroke="#c7ced5"/><text x="80" y="394" font-size="16">D2  Einladung: WG-Einkauf</text><text x="80" y="421" font-size="16">Von Alex · noch kein Inhaltszugriff</text><text x="80" y="448" font-size="16">E1  [Annehmen]   [Ablehnen]</text><rect x="64" y="540" width="342" height="112" rx="9" fill="#fff" stroke="#c7ced5"/><text x="80" y="568" font-size="16">E2  Neue Liste: [Name*       ]</text><text x="80" y="595" font-size="16">[Liste erstellen]</text><text x="475" y="180" font-size="16">DATEN · EINGABEN · LOKALE AKTIONEN</text><text x="475" y="222" font-size="16">D1  GET /api/shopping-lists: Name, Rolle,</text><text x="475" y="249" font-size="16">       Vorschau und offene/gekaufte Anzahl.</text><text x="475" y="276" font-size="16">D2  Eigene Einladungen separat lesen.</text><text x="475" y="303" font-size="16">E1  Annahme/Ablehnung mit Version und</text><text x="475" y="330" font-size="16">       Operations-ID; kein Zugriff vor Annahme.</text><text x="475" y="357" font-size="16">E2  Name 1–100 Zeichen; List-ID + Operation-ID.</text><text x="475" y="384" font-size="16">L1  Navigation in die gemeinsame Liste.</text><text x="475" y="411" font-size="16"></text><text x="475" y="438" font-size="16">Zustände: leer · lädt · Fehler · Antwort ungewiss.</text><text x="475" y="465" font-size="16">Retry wiederholt dieselbe Aktion ohne Duplikat.</text><text x="40" y="842" font-size="15">D = Backend-Daten   E = API-Auftrag   L = lokale Navigation · * Pflichtfeld</text><text x="40" y="872" font-size="13">Synthetische Beispiele · kein Screenshot · keine neue UI-Implementierung</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1060" viewBox="0 0 1000 1060" role="img" aria-labelledby="title desc">
+<title id="title">WF-08 – Einkaufslisten wählen</title>
+<desc id="desc">US-09 · US-10. D: Datenanzeige. E: Backend-Eingabe oder Auftrag. L: lokale Aktion. Mobile Ansicht und Desktop-Schema.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif}path{stroke-width:1.2}</style>
+<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#f7f8fa" stroke="#f7f8fa" opacity="1"/>
+<text x="48" y="42" font-size="12" font-weight="650" fill="#586470">RECIPOKE / SHOPPING WIREFRAMES</text>
+<text x="48" y="84" font-size="29" font-weight="650" fill="#202933">WF-08  Einkaufslisten wählen</text>
+<text x="48" y="111" font-size="14" font-weight="400" fill="#586470">US-09 · US-10  ·  Entwurf · 20.11.2026</text>
+<rect x="48" y="144" width="390" height="770" rx="12" fill="white" stroke="#202933" opacity="1"/>
+<path d="M48 206 L438 206" fill="none" stroke="#c7ced5"/>
+<text x="66" y="182" font-size="23" font-weight="400" fill="#202933">☰</text>
+<text x="122" y="182" font-size="17" font-weight="650" fill="#202933">Einkaufslisten</text>
+<text x="405" y="182" font-size="22" font-weight="400" fill="#202933">←</text>
+<text x="48" y="942" font-size="12" font-weight="400" fill="#586470">390 px · Scrollinhalt · Maße in CSS-Pixeln</text>
+<text x="492" y="155" font-size="12" font-weight="650" fill="#586470">MARKIERUNGEN IM BILDSCHIRM</text>
+<text x="64" y="246" font-size="18" font-weight="650" fill="#202933">Deine Einkaufslisten</text>
+<text x="354" y="246" font-size="12" font-weight="400" fill="#202933">1 Liste</text>
+<rect x="64" y="268" width="358" height="155" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="80" y="298" font-size="17" font-weight="650" fill="#202933">Wocheneinkauf</text>
+<rect x="378" y="280" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="383" y="296" font-size="12" font-weight="650" fill="#205b92">D1</text>
+<rect x="80" y="314" width="62" height="24" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="88" y="331" font-size="12" font-weight="400" fill="#202933">Owner</text>
+<text x="80" y="361" font-size="14" font-weight="400" fill="#586470">3 offen · 2 gekauft</text>
+<text x="80" y="389" font-size="14" font-weight="400" fill="#202933">Milch, Brot, Äpfel …</text>
+<rect x="378" y="384" width="32" height="23" rx="5" fill="#edf0f2" stroke="#edf0f2" opacity="1"/>
+<text x="383" y="400" font-size="12" font-weight="650" fill="#48545f">L1</text>
+<text x="64" y="459" font-size="18" font-weight="650" fill="#202933">Einladungen</text>
+<rect x="64" y="480" width="358" height="158" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="80" y="511" font-size="17" font-weight="650" fill="#202933">WG-Einkauf</text>
+<rect x="378" y="491" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="383" y="507" font-size="12" font-weight="650" fill="#205b92">D2</text>
+<text x="80" y="537" font-size="14" font-weight="400" fill="#586470">Mara lädt dich ein.</text>
+<rect x="80" y="565" width="154" height="42" rx="7" fill="white" stroke="#202933" opacity="1"/>
+<text x="92" y="592" font-size="14" font-weight="650" fill="#202933">Annehmen</text>
+<rect x="196" y="575" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="201" y="591" font-size="12" font-weight="650" fill="#8d4d0c">E1</text>
+<rect x="246" y="565" width="158" height="42" rx="7" fill="white" stroke="#202933" opacity="1"/>
+<text x="258" y="592" font-size="14" font-weight="650" fill="#202933">Ablehnen</text>
+<text x="64" y="680" font-size="18" font-weight="650" fill="#202933">Neue Liste</text>
+<text x="64" y="714" font-size="13" font-weight="650" fill="#202933">Name*</text>
+<rect x="64" y="726" width="358" height="44" rx="8" fill="#fafbfc" stroke="#c7ced5" opacity="1"/>
+<text x="76" y="754" font-size="15" font-weight="400" fill="#202933">Wochenende</text>
+<rect x="384" y="737" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="389" y="753" font-size="12" font-weight="650" fill="#8d4d0c">E2</text>
+<rect x="64" y="786" width="358" height="42" rx="7" fill="white" stroke="#202933" opacity="1"/>
+<text x="76" y="813" font-size="14" font-weight="650" fill="#202933">Liste erstellen</text>
+<rect x="492" y="182" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="497" y="198" font-size="12" font-weight="650" fill="#205b92">D1</text>
+<text x="538" y="199" font-size="17" font-weight="650" fill="#202933">Zugängliche Listen</text>
+<text x="538" y="225" font-size="14" font-weight="400" fill="#586470">Name · Rolle · Vorschau · Anzahl</text>
+<text x="538" y="248" font-size="14" font-weight="400" fill="#586470">Keine Inhalte fremder Listen.</text>
+<rect x="492" y="290" width="32" height="23" rx="5" fill="#edf0f2" stroke="#edf0f2" opacity="1"/>
+<text x="497" y="306" font-size="12" font-weight="650" fill="#48545f">L1</text>
+<text x="538" y="307" font-size="17" font-weight="650" fill="#202933">Liste öffnen</text>
+<text x="538" y="333" font-size="14" font-weight="400" fill="#586470">listId in der Route; Ziel lädt den Snapshot.</text>
+<text x="538" y="356" font-size="14" font-weight="400" fill="#586470">Keine Änderung beim Öffnen.</text>
+<rect x="492" y="398" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="497" y="414" font-size="12" font-weight="650" fill="#205b92">D2</text>
+<text x="538" y="415" font-size="17" font-weight="650" fill="#202933">Eigene Einladungen</text>
+<text x="538" y="441" font-size="14" font-weight="400" fill="#586470">Listenname und einladende Person.</text>
+<text x="538" y="464" font-size="14" font-weight="400" fill="#586470">Noch kein Zugriff auf den Listeninhalt.</text>
+<rect x="492" y="506" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="497" y="522" font-size="12" font-weight="650" fill="#8d4d0c">E1</text>
+<text x="538" y="523" font-size="17" font-weight="650" fill="#202933">Einladung beantworten</text>
+<text x="538" y="549" font-size="14" font-weight="400" fill="#586470">Annehmen oder ablehnen; ListVersion</text>
+<text x="538" y="572" font-size="14" font-weight="400" fill="#586470">und Operations-ID bleiben beim Retry gleich.</text>
+<rect x="492" y="614" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="497" y="630" font-size="12" font-weight="650" fill="#8d4d0c">E2</text>
+<text x="538" y="631" font-size="17" font-weight="650" fill="#202933">Benannte Liste anlegen</text>
+<text x="538" y="657" font-size="14" font-weight="400" fill="#586470">Name bis 100 Zeichen; leere Eingabe abweisen.</text>
+<text x="538" y="680" font-size="14" font-weight="400" fill="#586470">Neue List-ID und Operations-ID.</text>
+<text x="492" y="789" font-size="16" font-weight="650" fill="#202933">Desktop · Übersicht mit Vorschaukarten</text>
+<rect x="492" y="809" width="450" height="180" rx="8" fill="#fafbfc" stroke="#c7ced5" opacity="1"/>
+<rect x="504" y="821" width="426" height="23" rx="3" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="515" y="837" font-size="11" font-weight="400" fill="#202933">Recipoke     Einkaufslisten                         Konto   ↗</text>
+<rect x="504" y="854" width="204" height="91" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="516" y="879" font-size="13" font-weight="650" fill="#202933">Wocheneinkauf</text>
+<text x="516" y="902" font-size="11" font-weight="400" fill="#202933">Owner · 3 offen</text>
+<rect x="720" y="854" width="210" height="91" rx="8" fill="white" stroke="#c7ced5" opacity="1"/>
+<text x="732" y="879" font-size="13" font-weight="650" fill="#202933">Einladungen</text>
+<text x="732" y="902" font-size="11" font-weight="400" fill="#202933">Annehmen / Ablehnen</text>
+<text x="504" y="974" font-size="11" font-weight="400" fill="#586470">Neue Liste unter den vorhandenen Karten.</text>
+<path d="M48 1008 L952 1008" fill="none" stroke="#c7ced5"/>
+<rect x="48" y="1021" width="32" height="23" rx="5" fill="#e6f0fb" stroke="#e6f0fb" opacity="1"/>
+<text x="53" y="1037" font-size="12" font-weight="650" fill="#205b92">D</text>
+<text x="90" y="1038" font-size="13" font-weight="400" fill="#586470">Backend → Anzeige</text>
+<rect x="345" y="1021" width="32" height="23" rx="5" fill="#fff0df" stroke="#fff0df" opacity="1"/>
+<text x="350" y="1037" font-size="12" font-weight="650" fill="#8d4d0c">E</text>
+<text x="387" y="1038" font-size="13" font-weight="400" fill="#586470">Eingabe → Backend</text>
+<rect x="650" y="1021" width="32" height="23" rx="5" fill="#edf0f2" stroke="#edf0f2" opacity="1"/>
+<text x="655" y="1037" font-size="12" font-weight="650" fill="#48545f">L</text>
+<text x="692" y="1038" font-size="13" font-weight="400" fill="#586470">Nur lokal / Navigation</text>
+</svg>

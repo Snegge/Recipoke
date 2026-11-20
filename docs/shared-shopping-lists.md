@@ -1,30 +1,32 @@
-# Shared shopping lists
+# Gemeinsame Einkaufslisten
 
-Shopping lists are separate from cookbooks. An accepted Owner or Member can add/edit/check/remove text items. Owners also manage invitations, rename/delete the list and transfer ownership. Membership is never inferred from administrator status or cookbook access. Invitations require existing active accounts and acceptance before content access.
+Unabhängige Listen mit `Owner`-/`Member`-Rechten; weder Kochbuchzugriff noch Administration gewähren Mitgliedschaft. Erst angenommene Einladungen an bestehende aktive Konten erlauben Lesen und Schreiben. Beide Rollen bearbeiten Textartikel; Owner verwalten Name, Einladungen, Mitglieder, Eigentum und Löschung.
 
-The overview shows named preview cards. The detail page autosaves inline text on Enter/blur, retains checked items in a separate section, and offers five-second Undo after removing an item. Editing protection lasts **15 seconds without renewal**. After expiry, review current content before explicitly obtaining new protection; unsaved text remains available. Whole-list deletion requires owner confirmation and overrides active edits.
+## Konsistenz und Grenzen
 
-HTTP requests own writes; SignalR LongPolling delivers invalidations. The client refreshes authorized content on notification, open/focus/reconnect and every 30 seconds while visible. A connection indicator does not guarantee every notification arrived. Retrying an uncertain write uses its original operation ID and exact payload. It does not repeat a new user action. Reload recovery and offline editing are not implemented.
+- Eintragsversionen sind von der administrativen Listenversion getrennt. Textbearbeitung reserviert genau einen Eintrag **15 Sekunden ohne Verlängerung**; andere Einträge bleiben unabhängig. Nach Ablauf ist ein neuer Token auf geprüftem Stand nötig.
+- Gekaufte Artikel bleiben erhalten. Entfernte Artikel kann nur der löschende Nutzer binnen **fünf Sekunden** wiederherstellen; Bezug ist die ursprüngliche Löschoperation. Wiederholen verlängert die Frist nicht.
+- Eine ungewisse Aktion wird mit derselben Operations-ID und unverändertem Inhalt wiederholt. Wirkung und Beleg sind atomar gespeichert; ein Beleg ist kein aktueller Datenstand. Eine neue bewusste Aktion erhält eine neue ID.
+- HTTP schreibt; SignalR-LongPolling liefert Invalidierungen. Autorisierte Abfragen nach Ereignis, Öffnen, Fokus, Wiederverbindung und alle 30 Sekunden bei sichtbarer Seite gleichen verpasste Meldungen aus. Benachrichtigung ist keine Zustellgarantie.
+- Eine API-Instanz: Abonnements liegen im Prozess, bestätigte Wirkungen/Belege in der Datenbank. Belege bleiben bis zur Listenlöschung und können früheren Artikeltext enthalten. Abgelaufene Wiederherstellungsdaten werden bei späteren Änderungen bereinigt; verbrauchte IDs verhindern verspätete Neuanlage.
 
-## Deployment and rollback
+Keine Rezeptübernahme, Mengenaggregation, Offline-Bearbeitung oder Entwurfswiederherstellung nach Neuladen. Gesamtlöschung ist dauerhaft und überstimmt Reservierungen. Entscheidungen und Grenzfälle: [ADR 015](architecture/adr/015-shared-shopping-lists.md); Routen und Felder: [API-Entwurf](projekt/SHARED-SHOPPING-API.md).
 
-1. Stop writes/API processes and take a consistent full SQLite backup plus the existing Data Protection keys and configuration. Preserve WAL consistency; do not copy a live database file alone.
-2. Build and verify matching backend/frontend revisions from current main. The original `feature/shared-shoppinglist` implementation is included; see the [main comparison and executed checks](verification/shared-shopping-main.md). The feature uses `@microsoft/signalr` 10; use the repository lockfiles for exact versions.
-3. For an existing SQLite installation, apply `20261021125240_SharedShoppingLists`. Startup migrations remain enabled, so verify the effective absolute `DataDirectory` before starting the API. That migration only adds shopping tables/indexes; existing accounts, recipes, cookbooks and image storage remain intact. For PostgreSQL use the separate provider migrations and backup procedure in the [cloud operator guide](cloud-deployment.md), not the SQLite migration or file-backup procedure. Main routes writes through `WriteTransaction`, preserving SQLite serialization and using a PostgreSQL advisory transaction lock. The current shopping comparison does not constitute a new PostgreSQL deployment test.
-4. Deploy the matching frontend. Preserve same-origin `/api` proxying, including `/api/shopping-events` negotiation and long-poll requests. Keep the existing custom write header. Avoid a proxy timeout shorter than SignalR's held poll. No WebSocket proxy is required for this implementation.
-5. Smoke-test with synthetic accounts. Downward migration is deliberately rejected; rollback restores the complete pre-upgrade backup and matching old binaries/SPA. Handle post-backup writes explicitly before rollback.
+## Bereitstellung und Wiederherstellung
 
-The subscription registry is in-process. This release supports one API instance. A restart loses subscriptions but not committed receipts or effects; clients reconnect and refresh. Receipt rows live until list deletion and can retain historical item text. Expired Undo payload is cleared on subsequent mutations, while consumed IDs remain to reject late recreation. This is not a retention/erasure policy for a production service.
+1. API und Schreibzugriffe stoppen; konsistentes vollständiges SQLite-Backup samt Journals/WAL, Data-Protection-Schlüsseln und Konfiguration sichern. Keine einzelne laufende Datenbankdatei kopieren.
+2. Passende Revisionen beider Anwendungen bauen. Das Feature ist auf Main enthalten ([Vergleich](verification/shared-shopping-main.md)); Paketstände aus den Lockdateien übernehmen.
+3. SQLite ergänzt `20261021125240_SharedShoppingLists` beim Start. Absolutes `DataDirectory` prüfen; bestehende Konten, Rezepte und Bilder bleiben unverändert. Für PostgreSQL ausschließlich dessen [Migrations- und Sicherungsablauf](cloud-deployment.md) verwenden. `WriteTransaction` erhält die Schreibreihenfolge beider Provider.
+4. Same-Origin-Proxy für `/api` einschließlich `/api/shopping-events` und dessen Aushandlung/Long-Polling erhalten. Schreibheader weiterleiten; Proxy-Zeitlimit darf gehaltene Polls nicht vorzeitig abbrechen. Kein WebSocket-Proxy erforderlich.
+5. Synthetische Zwei-Konten-Prüfung durchführen. `Down` verweigert den Rückbau; Wiederherstellung verlangt vollständiges Vor-Upgrade-Backup und passende alte Anwendungsversionen. Spätere Schreibdaten vorher berücksichtigen.
 
-## Reproducible checks
-
-From the backend root, with the documented .NET 10.0.401 SDK and Python 3:
+## Reproduzierbare Prüfungen
 
 ```sh
 dotnet build --no-restore
 dotnet run --no-build --project tests/Recipoke.Tests
 python tests/shopping_integration.py
-dotnet ef migrations has-pending-model-changes --no-build --project backend/RecipeAtlas.Api
+dotnet ef migrations has-pending-model-changes --no-build --context RecipeDb --project backend/RecipeAtlas.Api
 python scripts/export_openapi.py --check
 python tests/check_shared_contracts.py ../RecipeAtlasFrontend
 python scripts/sync_frontend_contracts.py ../RecipeAtlasFrontend --check
@@ -32,28 +34,18 @@ node tests/shopping_events.mjs ../RecipeAtlasFrontend
 node tests/shopping_browser.mjs ../RecipeAtlasFrontend /absolute/path/to/chromium
 ```
 
-Use `python3` where appropriate. The Node checks require the frontend's existing lockfile installation; Chromium is external to npm. Each script starts only disposable local data/processes and cleans its own resources. The console project is a custom runner: `dotnet test` is not a substitute. Event/browser scripts are explicit cross-repository local checks, not claimed as independent backend CI coverage.
+SDK-/Python-Voraussetzungen: [README](../README.md#einstieg). Node-Prüfungen benötigen installierte Frontend-Abhängigkeiten; Chromium wird separat bereitgestellt. Alle Runner verwenden temporäre Daten. Ereignis-/Browserprüfungen sind lokale Prüfungen beider Repositories, keine eigenständige Backend-CI-Abdeckung. Im Frontend ergänzen `npm run check:contracts`, `npm test` und `npm run build` die Prüfung.
 
-From the frontend root:
+## Abnahmefälle
 
-```sh
-npm run check:contracts
-npm test
-npm run build
-```
+Mit zwei synthetischen Konten und getrennten Sitzungen:
 
-On PowerShell installations that block `npm.ps1`, use `npm.cmd`. Do not use `npm audit fix --force` to bypass unrelated advisories.
+1. Liste anlegen, einladen und annehmen: vorher kein Inhalt, danach Zugriff unabhängig von Kochbuchrollen.
+2. Verschiedene Artikel gleichzeitig ergänzen; denselben Artikel reservieren: nur ein Bearbeiter, kein fremdes Ändern/Abhaken/Entfernen während der Reservierung.
+3. Nach 15 Sekunden alten Token ablehnen; erst neue Reservierung auf geprüftem Stand erlaubt Speichern. Kein stilles Überschreiben.
+4. Entfernen und Wiederherstellen: alter Löschauftrag nach Wiederherstellung bleibt wirkungslos; alte Wiederherstellung hebt keine spätere Löschung auf.
+5. Antwort nach Commit verlieren: identischer Wiederholungsauftrag bestätigt genau eine Wirkung. Bewusst neuer Auftrag mit gleichem Text erzeugt einen eigenen Artikel.
+6. Mitglied entfernen, Konto deaktivieren oder Liste löschen: weitere Zugriffe/Wiederholungen abweisen; keine verspätete Neuanlage.
+7. Client ergänzend: Text bei ungewissem Ergebnis/Zugriffsverlust kopierbar, Enter/Fokusverlust speichert, Rücknahme erreichbar; auf 390 × 844 px Fokus und lange Texte prüfen. Kein Wiederanlauf nach Neuladen zugesagt.
 
-## Two-phone manual verification
-
-1. Use separate browser contexts and synthetic existing accounts. Create a list, invite the other account, accept, and open the list on both phones. Cookbook membership must have no effect.
-2. Add distinct items simultaneously. Both should appear. Edit one item; the other phone must show protection and disable check/removal for that item. Editing a different item remains possible. Save by Enter and blur.
-3. Type for more than 15 seconds. Protection must expire without renewal. Preserve the text, compare with current server content and explicitly reacquire before saving. An intervening change must not be silently overwritten.
-4. Check/uncheck an item and remove/Undo another. Observe both phones. A delayed retry of removal after Undo must not remove the restored item again.
-5. Interrupt a request's response after commit. Retry the same pending action. Confirm one effect, then deliberately add the same text again and confirm a distinct item.
-6. Remove membership or delete the list while the other phone has unsaved text. It must stop writing, retain copyable text, and avoid late recreation. Confirm the owner delete dialog can be cancelled and operated by keyboard.
-7. At 390 by 844, inspect long item text, purchased items, settings and confirmation dialogs. Check reachable actions, focus after checking/removal, and no horizontal scrolling.
-
-Executed evidence and remaining gaps belong in [the verification report](verification/shared-shoppinglist.md); these steps alone are not proof of execution.
-
-The original report above records the feature implementation. The [20 November main verification](verification/shared-shopping-main.md) records the new comparison and rerun. For the module documentation, see [product scope and roles](projekt/SHARED-SHOPPING-LISTE.md), [six reviewable stories](projekt/user-stories/SHARED-SHOPPING.md), [API mapping](projekt/SHARED-SHOPPING-API.md) and [wireframes WF-08 to WF-10](projekt/wireframes/SHARED-SHOPPING.md). Wiki and issue updates are staged as review drafts, not automatically published or accepted.
+Ergebnisse: [ursprüngliche Umsetzung](verification/shared-shoppinglist.md), [Main-Prüfung vom 20.11.2026](verification/shared-shopping-main.md). Produktzuordnung: [Stories und Wireframes](projekt/SHARED-SHOPPING-LISTE.md). Diese Prüfschritte allein belegen keine neue Ausführung.

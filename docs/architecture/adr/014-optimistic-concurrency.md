@@ -2,42 +2,49 @@
 
 ## Status und Kontext
 
-Angenommen. Ersetzt ausschließlich die bisherige Last-write-wins-Grenze; ADR 003 (direktes EF), 005 (SQLite/Bilder), 009 (Sitzungen), 011 (Berechtigungsreihenfolge) und 013 (Consent) gelten weiter. Zwei berechtigte Personen können dasselbe Rezept laden und anschließend verschiedene Fassungen speichern. Der bisherige letzte Schreibrequest konnte unbemerkt Zutaten, Schritte oder Bilder überschreiben. Gleiches gilt für Cookbook-Metadaten und Mitglieder.
+Angenommen; ersetzt das unbedingte Überschreiben durch den letzten Schreibzugriff. ADR 003/005/009/011/013 gelten weiter. Zwei berechtigte Personen können dasselbe Rezept oder dieselben Kochbuchdaten laden und anschließend widersprüchliche Änderungen senden.
 
 ## Alternativen
 
-Zeitstempel sind wegen Auflösung und Uhrzeitabhängigkeit ungeeignet. SQL-Server-rowversion steht in SQLite nicht zur Verfügung. Editiersperren, SignalR, CRDTs, automatische Feldmerges und ein universelles Conflict-Framework wären zusätzliche Produkt- und Betriebsentscheidungen. Ein Vergleich im Anwendungsspeicher vor einem unbedingten UPDATE schützt nicht atomar. Generische Repositories oder ein neuer Mediator verbessern diesen Vergleich nicht.
+Zeitstempel sind auflösungs-/uhrabhängig, SQL-Server-`rowversion` ist in SQLite nicht verfügbar. Ein Vergleich im Speicher vor unbedingtem UPDATE ist nicht atomar. Reservierungen, SignalR, CRDTs, automatische Feldzusammenführung oder allgemeine Konfliktplattform wären zusätzliche Produktentscheidungen. Neue Repositories/Mediatoren lösen den Versionsvergleich nicht.
 
 ## Entscheidung
 
-`Recipe.Version` und `Cookbook.Version` sind unabhängig erzeugte, nicht leere GUIDs. Sie werden als opake Strings transportiert; Angular berechnet oder interpretiert sie nicht. EF konfiguriert beide als Concurrency-Token. `ConcurrencyWrites.Advance` setzt den erwarteten Originalwert und einen neuen aktuellen Wert; EF verwendet den Originalwert im UPDATE/DELETE-Prädikat. Domain enthält nur die jeweiligen Eigenschaften, keine EF-/HTTP-Abhängigkeit und keine künstliche gemeinsame Aggregate-Basisklasse.
+`Recipe.Version` und `Cookbook.Version` sind unabhängige, nichtleere GUIDs, als opake Strings übertragen. EF nutzt sie als Concurrency-Token; `ConcurrencyWrites.Advance` setzt erwarteten Originalwert und neuen Wert. UPDATE/DELETE vergleicht den Originalwert atomar. Domain enthält nur die Eigenschaft, keine EF-/HTTP-Abhängigkeit oder zusätzliche Aggregatbasisklasse.
 
-Ein Rezept umfasst seine Metadaten, geordneten Zutaten/Schritte und DB-Bildbytes. Das Cookbook umfasst Metadaten, Cover, akzeptierte Mitgliedschaften und offene Einladungen einschließlich Annahme/Ablehnung. Auch eine Mitgliedsänderung kann deshalb mit einer Umbenennung konkurrieren. Rezeptänderungen einschließlich Create/Delete ändern **nicht** die Cookbook-Version; verschiedene Rezepte bleiben unabhängig.
+Rezeptversion umfasst Metadaten, geordnete Zutaten/Schritte und Foto; Kochbuchversion umfasst Metadaten, Cover, Mitglieder und offene Einladungen samt Antworten. Rezeptanlage/-änderung/-löschung erhöht die Kochbuchversion nicht. Unterschiedliche Rezepte bleiben unabhängig, Mitgliedsänderung und Umbenennung können dagegen konkurrieren.
 
-Jede Operation besitzt weiterhin ihre SQLite-Schreibtransaktion. `BEGIN IMMEDIATE` vor der zentralen Berechtigungsprüfung ordnet konkurrierende Rechteänderungen und Writes: der zuerst reservierte Writer darf nach seiner Prüfung abschließen, der nachfolgende prüft danach gültige Rechte. Ein SaveChanges genügt für normale Aggregate; bestehendes Cookbook-Delete umfasst zusätzlich ExecuteDelete und den abschließenden versionierten DELETE. Bei fehlgeschlagenem CAS wird alles zurückgerollt, Tracking verworfen und mit einer neuen Transaktion erneut auf aktuelle Aktivität, Zugriff und Existenz geprüft. Nur `DbUpdateConcurrencyException` wird übersetzt; sonstige SQLite-/Integritäts-/Providerfehler werden nicht zu Konflikten umetikettiert. Es gibt keinen inhaltlichen Retry; die bestehende SQLite-Contention-Politik bleibt unverändert.
+SQLite-Schreibtransaktion beginnt vor aktueller Rechteprüfung. Der zuerst autorisierte Schreibzugriff darf vor wartendem Widerruf abschließen, spätere Zugriffe prüfen neue Rechte. Kochbuchlöschung umfasst Kindlöschungen und abschließenden versionierten DELETE. Scheitert der Vergleich, folgen vollständiger Rollback, Tracking-Reset und frische Aktivitäts-/Rechte-/Existenzprüfung. Nur `DbUpdateConcurrencyException` wird übersetzt; andere Provider-/Integritätsfehler bleiben eigene Fehler. Keine automatische inhaltliche Wiederholung. PostgreSQL übernimmt diese Reihenfolge gemäß [ADR 017](017-cloud-deployment.md).
 
-Zusammenhängende GET-Repräsentationen verwenden einen verzögerten SQLite-Lesesnapshot. Ein split-query-Rezept oder das Member-Ergebnis kann damit keine älteren Inhalte mit einer neueren Version verbinden. Das gemeinsame `ReadSnapshot` besitzt nur technische Transaktionsressourcen, keine fachlichen Commits.
+`ReadSnapshot` hält mehrteilige GET-Repräsentationen in einem Lesesnapshot, damit Inhalt und Version zusammenpassen. Die Hilfe besitzt technische Ressourcen, keine fachlichen Commits.
 
 ## Vertrag und Begründung
 
-JSON-Mutationen vorhandener Aggregate verlangen `expectedVersion`; DELETE verwendet genau ein starkes `If-Match: "<version>"`. **Rohe Bild-PUTs verwenden ebenfalls If-Match**, weil ihr bestehender Binärbody keinen JSON-Versionsparameter aufnehmen kann. Kein neues Upload-/Staging-Protokoll ist nötig. Creation benötigt keine Version. Fehlend: 428/`concurrency_precondition_required`; missgebildet: 400/`invalid_concurrency_precondition`; veraltet im JSON: 409, im Header: 412, jeweils `concurrency_conflict`. Wildcards, schwache Tags und Tag-Listen sind unzulässig. Dies ist kein allgemeines HTTP-Cache-Protokoll. Fehler enthalten keine aktuelle Ressource oder Version. Authentifizierung/Scope/Rolle behalten Vorrang, Versionen sind keine Zugriffsberechtigung.
+JSON-Änderungen vorhandener Aggregate verlangen `expectedVersion`; DELETE und rohe Bild-PUTs genau ein starkes `If-Match: "<version>"`. Anlage benötigt keine Vorversion. Rohbilder behalten ihren Binärbody statt eines neuen Uploadprotokolls.
 
-Members-GET liefert `{ cookbook, members }` aus einem Snapshot. Cookbook-PUT/Coveroperationen liefern die aktuelle Repräsentation; Member-Writes liefern `{ version }`. Austritt/Selbstentfernung liefert 204 ohne nun geschützte Inhalte. Recipe-Bildänderungen liefern `{ imageUrl, version, updatedAtUtc }`; Bild-DELETE ist deshalb jetzt 200 statt 204. Einzelheiten und weitere Statusänderungen: [Runbook](../../shared-editing.md).
+| Fall | Antwort |
+|---|---|
+| Vorbedingung fehlt | 428, `concurrency_precondition_required` |
+| Ungültig, Wildcard, schwaches oder mehrere Tags | 400, `invalid_concurrency_precondition` |
+| JSON-Version veraltet | 409, `concurrency_conflict` |
+| Header-Version veraltet | 412, `concurrency_conflict` |
 
-Angular besitzt Baseline und nachgeladenen Serverstand getrennt. Lokale Formularwerte und Bildblobs bleiben erhalten. Ein gemeinsamer rein darstellender Material-Dialog verlangt explizite Quellenwahl je Feld bzw. kompletter Zutaten-/Schrittsektion. Anwenden setzt die besprochene Serverfassung als Baseline, lässt den Entwurf dirty und speichert nicht. Laden der Serverfassung verlangt Discard-Bestätigung. Ein neuer konkurrierender Write erzeugt erneut einen Konflikt. Kein „Overwrite anyway“, Polling oder automatischer Merge.
+Kein allgemeines Cacheprotokoll. Fehler enthalten keine aktuelle Ressource/Version; Sitzung, zugänglicher Bereich und Rolle haben Vorrang. Version ist keine Zugriffsberechtigung.
 
-Details und Foto bleiben zwei Requests. Der zweite nutzt die vom ersten zurückgegebene Version. Sein Fehler lässt die erfolgreiche Textänderung bestehen und das Foto lokal ausstehend. Ein expliziter Retry ohne neue Textänderung wiederholt nur das Foto. Cookbook-Einstellungen sperren Memberaktionen bei ungespeicherten Metadaten/Coveränderungen. Nach Memberkonflikt wird nur die Anzeige erneuert; die Aktion muss erneut gewählt werden.
+Mitglieder-GET liefert `{ cookbook, members }` kohärent. Kochbuch-/Coveränderung liefert aktuelle Repräsentation, Mitgliederänderung `{ version }`, Austritt/Selbstentfernung 204 ohne geschützte Inhalte. Bildänderung/-entfernung liefert 200 mit `{ imageUrl, version, updatedAtUtc }`. Vollständige Zuordnung: [Mutationstabelle](../../shared-editing.md#mutationstabelle).
+
+Client hält Ausgangsstand, neue Serverfassung und lokale Werte getrennt. Vergleich wählt Felder bzw. ganze geordnete Zutaten-/Schrittabschnitte, übernimmt die geprüfte Version, speichert aber nicht. Serverfassung laden verlangt Verwerfbestätigung; erneute Fremdänderung führt erneut zu Konflikt. Text und Foto bleiben getrennte Requests; Bild nutzt die Version des erfolgreichen Texts. Bei Bildfehler bleibt Text gespeichert, Bild ausstehend; ohne neue Textänderung nur Bild wiederholen. Ungesicherte Kochbuchmetadaten/Cover sperren Mitgliederaktionen; deren Konflikt erneuert nur Anzeige, nicht den Auftrag.
 
 ## Konsequenzen
 
-Backend und Frontend müssen gemeinsam veröffentlicht und alte Tabs neu geladen werden. Alte Clients erhalten keine unbedingte Schreibmöglichkeit. SQLite bleibt ein Writer-System; Tokens lösen keine Skalierungs-/Offline-Anforderung. Vergleiche sind konservativ, auch bei Änderungen verschiedener Felder oder semantisch identischen PUTs. Cookbook-Delete prüft Cookbook-Metadaten/Mitgliedschaft, **nicht** jede Rezeptversion: es entfernt im bestätigten Scope alle zu diesem Zeitpunkt enthaltenen Rezepte. Die angezeigte Rezeptanzahl ist informativ.
+Zusammengehörige Releases und Neuladen alter Tabs erforderlich; alte Clients erhalten keinen unbedingten Schreibpfad. Konservativer Vergleich kann auch unterschiedliche Felder oder semantisch gleiche PUTs ablehnen. Kochbuchlöschung prüft keine Einzelrezeptversionen und entfernt alle dann enthaltenen Rezepte; deren angezeigte Anzahl ist informativ.
 
-Die additive Migration initialisiert für jede vorhandene Zeile eine eigene zufällige Version, ohne alte Spalten, IDs, Beziehungen oder Bilddaten zu ändern. Down verweigert ein unsicheres Zurückfallen auf unbedingte Writes. Backups und koordinierter Rollback sind erforderlich. Historische Migrationen und kompatible Pfade/Schlüssel bleiben unverändert.
+Migration gibt jeder Altzeile eine eigene zufällige Version, ohne alte Spalten/IDs/Bilder zu ändern. `Down` verweigert den Rückfall auf unbedingtes Schreiben. Vollständiges Backup und passende alte Anwendungsversionen sind für Wiederherstellung nötig. Tokens lösen keine Last-/Offline-Anforderung.
 
 ## Verifikation
 
-`ConcurrencyTests` verwendet unabhängige SQLite-Verbindungen, echte CAS-Fehler, Child-Rollback und einen kontrollierten Berechtigungswechsel nach Rollback. Der bestehende Writer-/Rechterace verwendet nun Transaktionsinterzeption statt Timing-Schlaf. `concurrency_integration.py` prüft HTTP-Status/Codes, Child-/Bildatomarität, unabhängige Aggregate, Mitgliederraces und Widerruf. `concurrency_upgrade.py` startet die gepinnte echte Vorversion, migriert synthetische Daten und vergleicht sämtliche alten Spalten, Bildbytes, Keys, Cookies und Migrationshistorie. Frontend-Specs prüfen explizite Review-Schritte, partielle Saves und verspätete Sessionantworten; der optionale Chromium-Smoke verwendet zwei unabhängige angemeldete Browserkontexte.
+`ConcurrencyTests`: unabhängige SQLite-Verbindungen, echter Versionsfehler, Kindrollback und Rechtewechsel nach Rollback. Transaktionsinterceptor statt zeitabhängigem Warten. `concurrency_integration.py`: Status/Codes, Bild-/Kindatomarität, getrennte Aggregate, Mitgliedskonflikte und Widerruf. `concurrency_upgrade.py`: echter gepinnter Vorversions-Publish, alte Spalten/Bilder/Schlüssel/Cookies/Historie. Clienttests prüfen Vergleich, Teilerfolge und Antwortalter; Browserprüfung verwendet zwei Sitzungen. Datierte Ergebnisse: [Verification](../../verification/README.md).
 
 ## Erneut entscheiden, wenn
 
-Messbare SQLite-Writerlast, mehrere API-Instanzen, externe Clients mit vollständiger ETag-Semantik oder echte Offline-/Live-Zusammenarbeit konkrete Anforderungen werden. Ein feinerer Membership-Token wäre erst bei belegten unnötigen Konflikten zu begründen. Diese Fähigkeiten sind hier nicht implementiert.
+Schreiblast, mehrere Instanzen, externe Clients mit vollständiger ETag-Semantik oder Offline-Zusammenarbeit konkrete Anforderungen werden. Feinere Mitgliedschaftstokens erst bei belegten unnötigen Konflikten.
