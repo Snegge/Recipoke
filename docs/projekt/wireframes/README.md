@@ -124,3 +124,7 @@ Basis: lokales `RecipeAtlasFrontend`, HEAD `20e3b64`, zusätzlich bestehende Arb
 Die SVGs neben den PNGs sind die editierbaren Originale. Keine externen Fonts, Bilder oder Skripte sind eingebettet. PNGs wurden mit installiertem Chrome aus den SVGs gerendert und visuell geprüft. Die Abbildungen konzentrieren sich auf den Core: Kontoverwaltung, Einladungen, Kochbuchverwaltung, Import und Shopping sind ausgespart. Keine Änderung des Anwendungscodes, keine Funktionsabnahme.
 
 [API-Entwurf](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/API-Entwurf) · [Priorisierter Backlog](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/main/docs/projekt/BACKLOG.md)
+
+## Ergänzung: WF-08 bis WF-10 – Shared Shopping List
+
+Die eigenständige Erweiterung EPIC-03 erhält [drei weitere Wireframes](SHARED-SHOPPING.md): Übersicht/Einladungen, gemeinsame Liste mit Reservierung/Undo und Mitglieder/Einstellungen. Sie sind den [Stories SL-01 bis SL-06](../user-stories/SHARED-SHOPPING.md) und der [bestehenden API](../SHARED-SHOPPING-API.md) zugeordnet. Die sieben Core-Entwürfe bleiben unverändert; neue Shopping-Screens sind Review-Entwürfe der vorhandenen Implementierung.

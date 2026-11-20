@@ -9,8 +9,8 @@ HTTP requests own writes; SignalR LongPolling delivers invalidations. The client
 ## Deployment and rollback
 
 1. Stop writes/API processes and take a consistent full SQLite backup plus the existing Data Protection keys and configuration. Preserve WAL consistency; do not copy a live database file alone.
-2. Build and verify both matching `feature/shared-shoppinglist` repositories. The only added frontend runtime dependency is `@microsoft/signalr` 10; framework versions remain pinned.
-3. Apply `20261021125240_SharedShoppingLists`. Startup migrations remain enabled, so verify the effective absolute `DataDirectory` before starting the API. The new migration only adds shopping tables/indexes; existing accounts, recipes, cookbooks and image storage remain intact.
+2. Build and verify matching backend/frontend revisions from current main. The original `feature/shared-shoppinglist` implementation is included; see the [main comparison and executed checks](verification/shared-shopping-main.md). The feature uses `@microsoft/signalr` 10; use the repository lockfiles for exact versions.
+3. For an existing SQLite installation, apply `20261021125240_SharedShoppingLists`. Startup migrations remain enabled, so verify the effective absolute `DataDirectory` before starting the API. That migration only adds shopping tables/indexes; existing accounts, recipes, cookbooks and image storage remain intact. For PostgreSQL use the separate provider migrations and backup procedure in the [cloud operator guide](cloud-deployment.md), not the SQLite migration or file-backup procedure. Main routes writes through `WriteTransaction`, preserving SQLite serialization and using a PostgreSQL advisory transaction lock. The current shopping comparison does not constitute a new PostgreSQL deployment test.
 4. Deploy the matching frontend. Preserve same-origin `/api` proxying, including `/api/shopping-events` negotiation and long-poll requests. Keep the existing custom write header. Avoid a proxy timeout shorter than SignalR's held poll. No WebSocket proxy is required for this implementation.
 5. Smoke-test with synthetic accounts. Downward migration is deliberately rejected; rollback restores the complete pre-upgrade backup and matching old binaries/SPA. Handle post-backup writes explicitly before rollback.
 
@@ -55,3 +55,5 @@ On PowerShell installations that block `npm.ps1`, use `npm.cmd`. Do not use `npm
 7. At 390 by 844, inspect long item text, purchased items, settings and confirmation dialogs. Check reachable actions, focus after checking/removal, and no horizontal scrolling.
 
 Executed evidence and remaining gaps belong in [the verification report](verification/shared-shoppinglist.md); these steps alone are not proof of execution.
+
+The original report above records the feature implementation. The [20 November main verification](verification/shared-shopping-main.md) records the new comparison and rerun. For the module documentation, see [product scope and roles](projekt/SHARED-SHOPPING-LISTE.md), [six reviewable stories](projekt/user-stories/SHARED-SHOPPING.md), [API mapping](projekt/SHARED-SHOPPING-API.md) and [wireframes WF-08 to WF-10](projekt/wireframes/SHARED-SHOPPING.md). Wiki and issue updates are staged as review drafts, not automatically published or accepted.

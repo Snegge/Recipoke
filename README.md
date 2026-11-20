@@ -8,6 +8,8 @@ For the Render prototype, both repositories use `feature/cloud-deployment`; see 
 
 ## Local setup
 
+Shared shopping lists are already included in main: explicit invitations, independent Owner/Member access, text items, purchased state, short edit reservations, Undo and live invalidations. See the [feature/runbook](docs/shared-shopping-lists.md), [executed main comparison](docs/verification/shared-shopping-main.md) and [module documentation with story and wireframe drafts](docs/projekt/SHARED-SHOPPING-LISTE.md). Recipe-to-list import and offline editing are not implemented.
+
 Requirements: .NET SDK **10.0.401** (see `global.json`), Python 3 for checks. No database server is needed. Run from the backend checkout:
 
 ```sh

@@ -69,3 +69,9 @@ Prüfstatus separat: „statisch geprüft; Abnahme offen“. Historische Nachwei
 - Offen: Funktionsabnahme am aktuellen Arbeitsstand, mobile Geräteprüfung und Live-Importanbieter; für die reine Dokumentation bewusst nicht durchgeführt.
 
 Alle drei Hochschulvorlagen wurden gefunden und textuell abgeglichen. Kein inhaltlich blockierender Vorlagenmangel. PDF-Layout/Fettmarkierungen wurden nicht als vollständig geprüft ausgegeben. Abschlussnachweis: [PRUEFPROTOKOLL](https://gitlab.rlp.net/mab-ws2026/recipoke/-/blob/efffae8373ab5cbbbc90a75b8a558549bb6376c0/docs/gitlab-blueprint/PRUEFPROTOKOLL.md).
+
+## Nachtrag 20.11.2026: Shopping auf Main
+
+Die bisherige statische Bewertung von EPIC-03 wird durch einen [reproduzierten Main-/Feature-Vergleich](../verification/shared-shopping-main.md) ergänzt: Backend-Feature vollständig enthalten, sechs Transaktionsstarts auf den gemeinsamen PostgreSQL-fähigen Helper umgestellt; Frontend-Shopping-Code auf aktuellem origin/main unverändert gegenüber dem Feature-Branch. Backend-, HTTP-, SignalR-, Frontend- und mobile Zwei-Browser-Prüfungen waren erfolgreich. Die genauen Revisionen, Zahlen und Grenzen stehen im Nachweis.
+
+EPIC-03 bleibt Erweiterung. [Sechs Story-Entwürfe](user-stories/SHARED-SHOPPING.md), [drei Wireframes](wireframes/SHARED-SHOPPING.md) und [Wiki-Ergänzungen](wiki/README.md) schließen die Dokumentationslücke, ohne neue Funktionalität zu behaupten. Produktionsbetrieb/PostgreSQL, echte Telefone und endgültige Story-Abnahme bleiben offen; keine automatische Issue-Schließung.

@@ -47,3 +47,11 @@ Stand: 18.11.2026. B = aktuelles Backend-Repository; F = eindeutig zugehöriges 
 - Visuell gelesene bestehende Screenshots: mobiler Editor (lokale Quelle: `RecipeAtlasFrontend/docs/verification/appearance/generated/mobile-recipe-editor-dark.png`; nicht veröffentlicht), mobile Detailseite (lokale Quelle: `RecipeAtlasFrontend/docs/verification/appearance/generated/mobile-recipe-detail-dark.png`; nicht veröffentlicht). Diese synthetischen historischen Ansichten belegen keine neue Laufzeitprüfung.
 
 Historische Testzahlen gelten nur für die jeweils dort angegebenen Revisionen. Sie wurden für diesen Blueprint weder wiederholt noch auf den aktuellen, lokal geänderten Frontend-Stand übertragen.
+
+## Q-09 – Gemeinsame Einkaufsliste: neuer Main-Nachweis
+
+- B: [Endpoints](../../../backend/RecipeAtlas.Api/Features/Shopping/Api/ShoppingEndpoints.cs), [DTOs](../../../backend/RecipeAtlas.Api/Features/Shopping/Application/ShoppingContracts.cs), [Transaktionen](../../../backend/RecipeAtlas.Api/Infrastructure/Persistence/WriteTransaction.cs), [Domänentests](../../../tests/Recipoke.Tests/ShoppingTests.cs), [HTTP-Prüfungen](../../../tests/shopping_integration.py), [Live-Events](../../../tests/shopping_events.mjs), [Browserablauf](../../../tests/shopping_browser.mjs).
+- F: aktuelles origin/main 92785e5c095518ea6f9947ad1585dc09e412edb9, separates Test-Checkout; Shopping-State, Service, Events und Komponenten stimmen mit Feature 2ccb6fd überein. Die uncommitteten Frontend-Arbeiten wurden nicht als Main-Nachweis verwendet oder verändert.
+- [Ausgeführte Ergebnisse und Grenzen](../../verification/shared-shopping-main.md), [neuer mobiler Screenshot](../../verification/screenshots/shopping-main-mobile.png), [API-Zuordnung](../SHARED-SHOPPING-API.md).
+
+Dieser neue Nachweis ersetzt nicht rückwirkend die Revisionen oder Testzahlen der älteren Berichte. Er ist die gezielte Ausnahme zur vorstehenden historischen Aussage, dass Tests für den ursprünglichen Blueprint nicht wiederholt wurden.
