@@ -4,6 +4,7 @@ Jeder Bericht gilt für seine Revision, Umgebung und ausgeführten Verfahren. St
 
 | Bericht | Stand und Zweck |
 |---|---|
+| [API-Vertrag und Compose](api-contract-coursework.md) | 10.12.2026; gepflegtes OpenAPI-YAML, alle 61 HTTP-Operationen, tatsächlicher Compose-Start und drei Vertragsfälle |
 | [Architekturhistorie](architecture-history.md) | Frühere Refactoring-, Konten- und Profilausbaustände |
 | [Gemeinsame Bearbeitung: Audit](shared-editing-audit.md) | 21.10.2026; vier damalige Befunde, Prüfungen und Abdeckungslücken |
 | [Audit-Korrekturen](shared-editing-fixes.md) | 21.10.2026; Behebung und erneute Prüfung der vier Befunde |

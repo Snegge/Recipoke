@@ -1,6 +1,6 @@
 # API-Entwurf – Gemeinsame Einkaufsliste
 
-Zugeordnet zu [WF-08 bis WF-10](wireframes/SHARED-SHOPPING.md) und [US-09 bis US-14](user-stories/SHARED-SHOPPING.md). Die API-IDs setzen API-01 bis API-15 des vorhandenen Core-Entwurfs fort. Quelle sind [Endpunkte](../../backend/RecipeAtlas.Api/Features/Shopping/Api/ShoppingEndpoints.cs), [DTOs](../../backend/RecipeAtlas.Api/Features/Shopping/Application/ShoppingContracts.cs) und [OpenAPI](../../contracts/recipoke.openapi.json). **Vorhanden** bezeichnet implementierte Routen; die ausgeführten lokalen Prüfungen und ihre Grenzen stehen im [Prüfbericht](../verification/shared-shopping-main.md).
+Zugeordnet zu [WF-08 bis WF-10](wireframes/SHARED-SHOPPING.md) und [US-09 bis US-14](user-stories/SHARED-SHOPPING.md). Die API-IDs setzen API-01 bis API-15 des vorhandenen Core-Entwurfs fort. Quelle sind [Endpunkte](../../backend/RecipeAtlas.Api/Features/Shopping/Api/ShoppingEndpoints.cs), [DTOs](../../backend/RecipeAtlas.Api/Features/Shopping/Application/ShoppingContracts.cs) und [OpenAPI](../../docs/api/openapi.yaml). **Vorhanden** bezeichnet implementierte Routen; die ausgeführten lokalen Prüfungen und ihre Grenzen stehen im [Prüfbericht](../verification/shared-shopping-main.md).
 
 GUIDs, vorhandene Sitzung und `X-RecipeAtlas: 1` für Schreibaufrufe. `expectedVersion` bzw. starkes `If-Match` bezieht sich auf den geprüften Stand. Wiederholungen behalten Operations-ID und Nutzlast; [gemeinsame Regeln](wiki/API-Entwurf.md#gemeinsame-listen-versionen-und-wiederholungen). Dieser Auszug bleibt inhaltlich mit API-16 bis API-35 des Wiki-Entwurfs identisch.
 
@@ -35,7 +35,7 @@ GUIDs, vorhandene Sitzung und `X-RecipeAtlas: 1` für Schreibaufrufe. `expectedV
 | WF-09 | API-22, API-35 mit erneutem GET | API-23 bis API-29 | Tabwechsel, Entwurf, Fokus, Anzeige der verbleibenden Rücknahme-Zeit |
 | WF-10 | API-22, API-35 mit erneutem GET | API-19, API-21, API-30 bis API-34 | Tabwechsel, Bestätigung öffnen/abbrechen |
 
-`ShoppingMutationResponse` enthält immer `listId`, `version`, `item`, `undoUntilUtc`; die letzten drei Felder sind nullable. Die Tabelle nennt die für den Vorgang relevanten Felder. Bei Austritt, Selbstentfernung oder Ablehnung werden keine geschützten Inhalte zurückgegeben. `version` bezeichnet die Listenverwaltung, `item.version` den Eintrag. Ausführliche Typen: [OpenAPI](../../contracts/recipoke.openapi.json).
+`ShoppingMutationResponse` enthält immer `listId`, `version`, `item`, `undoUntilUtc`; die letzten drei Felder sind nullable. Die Tabelle nennt die für den Vorgang relevanten Felder. Bei Austritt, Selbstentfernung oder Ablehnung werden keine geschützten Inhalte zurückgegeben. `version` bezeichnet die Listenverwaltung, `item.version` den Eintrag. Ausführliche Typen: [OpenAPI](../../docs/api/openapi.yaml).
 
 ## Regeln und begründete Abweichungen
 

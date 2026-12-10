@@ -58,6 +58,7 @@ jobs:
       - name: Backend checks
         working-directory: backend
         run: |
+          python3 -m pip install -r tools/requirements-api.txt
           dotnet restore --locked-mode
           dotnet build -c Release --no-restore
           dotnet run -c Release --no-build --project tests/Recipoke.Tests

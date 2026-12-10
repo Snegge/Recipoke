@@ -1,0 +1,690 @@
+# HTTP-Client-Beispiele (IntelliJ HTTP Client / VS Code REST Client)
+# Nur gegen die eigene lokale Compose-Prüfumgebung ausführen.
+# IDs/Versionen/Einladungstoken aus vorangehenden Antworten übernehmen; neue operationId pro neuer Aktion.
+# Cookie nach Login im Client-Cookie-Jar verwenden oder sessionCookie explizit setzen.
+# Jeder Block ist eine einzelne Beispielanfrage, kein blind sequenziell auszuführendes Skript.
+@baseUrl = http://localhost:5080
+@password = REPLACE_WITH_YOUR_BOOTSTRAP_PASSWORD
+@newPassword = REPLACE_WITH_A_NEW_PASSWORD
+@sessionCookie = REPLACE_WITH_LOGIN_COOKIE
+@cookbookId = 11111111-1111-4111-8111-111111111111
+@id = 22222222-2222-4222-8222-222222222222
+@listId = 33333333-3333-4333-8333-333333333333
+@userId = 44444444-4444-4444-8444-444444444444
+@itemId = 55555555-5555-4555-8555-555555555555
+@version = 66666666-6666-4666-8666-666666666666
+@itemVersion = 77777777-7777-4777-8777-777777777777
+@operationId = 88888888-8888-4888-8888-888888888888
+@reservationToken = 99999999-9999-4999-8999-999999999999
+@deletionOperationId = aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+@invitationToken = REPLACE_WITH_INVITATION_FRAGMENT_TOKEN
+
+### delete_api_account_avatar
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/account/avatar
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+
+
+### put_api_account_avatar
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/account/avatar
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: image/png
+
+< ./example.png
+
+
+### put_api_account_profile
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/account/profile
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "displayName": "Kurskonto",
+  "email": "course@example.test"
+}
+
+
+### get_api_accounts_id_avatar
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/accounts/{{id}}/avatar
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### get_api_admin_accounts
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/admin/accounts
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### put_api_admin_accounts_id_status
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/admin/accounts/{{id}}/status
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+
+### get_api_admin_invitations
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/admin/invitations
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### post_api_admin_invitations
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/admin/invitations
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+
+
+### delete_api_admin_invitations_id
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/admin/invitations/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+
+
+### post_api_auth_login
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/auth/login
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "username": "course-admin",
+  "password": "{{password}}"
+}
+
+
+### post_api_auth_logout
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/auth/logout
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+
+
+### get_api_auth_me
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/auth/me
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### post_api_auth_password
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/auth/password
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "currentPassword": "{{password}}",
+  "newPassword": "{{newPassword}}"
+}
+
+
+### get_api_cookbook_invitations
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/cookbook-invitations
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### post_api_cookbook_invitations_id
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/cookbook-invitations/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "accept": true,
+  "expectedVersion": "{{version}}"
+}
+
+
+### get_api_cookbooks
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/cookbooks
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### post_api_cookbooks
+# Erfolg: 201; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/cookbooks
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "name": "Kurskochbuch",
+  "description": "Synthetische Prüfdaten",
+  "members": []
+}
+
+
+### get_api_cookbooks_cookbookId_recipes
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/cookbooks/{{cookbookId}}/recipes?page=1&pageSize=20&search=Pasta
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### post_api_cookbooks_cookbookId_recipes
+# Erfolg: 201; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/cookbooks/{{cookbookId}}/recipes
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "title": "Tomato pasta",
+  "description": "A quick weekday dinner.",
+  "sourceUrl": null,
+  "servings": 2,
+  "ingredients": [
+    {
+      "name": "Pasta",
+      "quantity": "200",
+      "unit": "g",
+      "note": null
+    },
+    {
+      "name": "Chopped tomatoes",
+      "quantity": "400",
+      "unit": "g",
+      "note": "Canned"
+    },
+    {
+      "name": "Olive oil",
+      "quantity": "1",
+      "unit": "tbsp",
+      "note": null
+    },
+    {
+      "name": "Salt",
+      "quantity": "",
+      "unit": "toTaste",
+      "note": null
+    }
+  ],
+  "steps": [
+    "Cook the pasta in salted water according to the package instructions.",
+    "Heat the olive oil. Add the tomatoes and simmer for 10 minutes.",
+    "Combine the pasta and sauce. Season to taste."
+  ]
+}
+
+
+### delete_api_cookbooks_cookbookId_recipes_id
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/cookbooks/{{cookbookId}}/recipes/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+
+
+### get_api_cookbooks_cookbookId_recipes_id
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/cookbooks/{{cookbookId}}/recipes/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### put_api_cookbooks_cookbookId_recipes_id
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/cookbooks/{{cookbookId}}/recipes/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "title": "Tomato pasta",
+  "description": "A quick weekday dinner.",
+  "sourceUrl": null,
+  "servings": 2,
+  "ingredients": [
+    {
+      "name": "Pasta",
+      "quantity": "200",
+      "unit": "g",
+      "note": null
+    },
+    {
+      "name": "Chopped tomatoes",
+      "quantity": "400",
+      "unit": "g",
+      "note": "Canned"
+    },
+    {
+      "name": "Olive oil",
+      "quantity": "1",
+      "unit": "tbsp",
+      "note": null
+    },
+    {
+      "name": "Salt",
+      "quantity": "",
+      "unit": "toTaste",
+      "note": null
+    }
+  ],
+  "steps": [
+    "Cook the pasta in salted water according to the package instructions.",
+    "Heat the olive oil. Add the tomatoes and simmer for 10 minutes.",
+    "Combine the pasta and sauce. Season to taste."
+  ],
+  "expectedVersion": "{{version}}"
+}
+
+
+### delete_api_cookbooks_cookbookId_recipes_id_image
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/cookbooks/{{cookbookId}}/recipes/{{id}}/image
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+
+
+### get_api_cookbooks_cookbookId_recipes_id_image
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/cookbooks/{{cookbookId}}/recipes/{{id}}/image
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### put_api_cookbooks_cookbookId_recipes_id_image
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/cookbooks/{{cookbookId}}/recipes/{{id}}/image
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+Content-Type: image/png
+
+< ./example.png
+
+
+### delete_api_cookbooks_id
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/cookbooks/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+
+
+### get_api_cookbooks_id
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/cookbooks/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### put_api_cookbooks_id
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/cookbooks/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "name": "Neuer Name",
+  "description": "Prüfung",
+  "expectedVersion": "{{version}}"
+}
+
+
+### delete_api_cookbooks_id_image
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/cookbooks/{{id}}/image
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+
+
+### get_api_cookbooks_id_image
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/cookbooks/{{id}}/image
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### put_api_cookbooks_id_image
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/cookbooks/{{id}}/image
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+Content-Type: image/png
+
+< ./example.png
+
+
+### delete_api_cookbooks_id_invitations_userId
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/cookbooks/{{id}}/invitations/{{userId}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+
+
+### post_api_cookbooks_id_leave
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/cookbooks/{{id}}/leave
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "expectedVersion": "{{version}}"
+}
+
+
+### get_api_cookbooks_id_members
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/cookbooks/{{id}}/members
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### post_api_cookbooks_id_members
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/cookbooks/{{id}}/members
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "username": "course-member",
+  "role": "Editor",
+  "expectedVersion": "{{version}}"
+}
+
+
+### delete_api_cookbooks_id_members_userId
+# Erfolg: 200, 204; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/cookbooks/{{id}}/members/{{userId}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+
+
+### put_api_cookbooks_id_members_userId
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/cookbooks/{{id}}/members/{{userId}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "role": "Viewer",
+  "expectedVersion": "{{version}}"
+}
+
+
+### post_api_invitations_redeem
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/invitations/redeem
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "token": "{{invitationToken}}",
+  "username": "course-member",
+  "displayName": "Kursmitglied",
+  "email": "member@example.test",
+  "password": "{{password}}"
+}
+
+
+### post_api_invitations_validate
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/invitations/validate
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "token": "{{invitationToken}}"
+}
+
+
+### post_api_recipes_import
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/recipes/import
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "text": "Rührei\n2 Eier\nIn der Pfanne garen."
+}
+
+
+### get_api_shopping_list_invitations
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/shopping-list-invitations
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### get_api_shopping_lists
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/shopping-lists
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### post_api_shopping_lists
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/shopping-lists
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "listId": "{{listId}}",
+  "name": "Kurseinkauf",
+  "operationId": "{{operationId}}"
+}
+
+
+### delete_api_shopping_lists_listId
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/shopping-lists/{{listId}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+X-Operation-Id: {{operationId}}
+
+
+### get_api_shopping_lists_listId
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/shopping-lists/{{listId}}
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### put_api_shopping_lists_listId
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/shopping-lists/{{listId}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "name": "Neuer Listenname",
+  "expectedVersion": "{{version}}",
+  "operationId": "{{operationId}}"
+}
+
+
+### post_api_shopping_lists_listId_invitations
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/shopping-lists/{{listId}}/invitations
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "username": "course-member",
+  "expectedVersion": "{{version}}",
+  "operationId": "{{operationId}}"
+}
+
+
+### delete_api_shopping_lists_listId_invitations_id
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/shopping-lists/{{listId}}/invitations/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+X-Operation-Id: {{operationId}}
+
+
+### post_api_shopping_lists_listId_invitations_id_respond
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/shopping-lists/{{listId}}/invitations/{{id}}/respond
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "accept": true,
+  "expectedVersion": "{{version}}",
+  "operationId": "{{operationId}}"
+}
+
+
+### post_api_shopping_lists_listId_items
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/shopping-lists/{{listId}}/items
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "id": "{{itemId}}",
+  "text": "2 Äpfel",
+  "operationId": "{{operationId}}"
+}
+
+
+### delete_api_shopping_lists_listId_items_id
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/shopping-lists/{{listId}}/items/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{itemVersion}}"
+X-Operation-Id: {{operationId}}
+
+
+### put_api_shopping_lists_listId_items_id
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/shopping-lists/{{listId}}/items/{{id}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "text": "3 Äpfel",
+  "expectedVersion": "{{itemVersion}}",
+  "token": "{{reservationToken}}",
+  "operationId": "{{operationId}}"
+}
+
+
+### put_api_shopping_lists_listId_items_id_purchased
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+PUT {{baseUrl}}/api/shopping-lists/{{listId}}/items/{{id}}/purchased
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "purchased": true,
+  "expectedVersion": "{{itemVersion}}",
+  "operationId": "{{operationId}}"
+}
+
+
+### delete_api_shopping_lists_listId_items_id_reservation
+# Erfolg: 204; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/shopping-lists/{{listId}}/items/{{id}}/reservation
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "token": "{{reservationToken}}"
+}
+
+
+### post_api_shopping_lists_listId_items_id_reservation
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/shopping-lists/{{listId}}/items/{{id}}/reservation
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "token": "{{reservationToken}}",
+  "expectedVersion": "{{itemVersion}}"
+}
+
+
+### post_api_shopping_lists_listId_items_id_restore
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/shopping-lists/{{listId}}/items/{{id}}/restore
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "deletionOperationId": "{{deletionOperationId}}",
+  "operationId": "{{operationId}}"
+}
+
+
+### post_api_shopping_lists_listId_leave
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/shopping-lists/{{listId}}/leave
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "expectedVersion": "{{version}}",
+  "operationId": "{{operationId}}"
+}
+
+
+### delete_api_shopping_lists_listId_members_userId
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+DELETE {{baseUrl}}/api/shopping-lists/{{listId}}/members/{{userId}}
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+If-Match: "{{version}}"
+X-Operation-Id: {{operationId}}
+
+
+### post_api_shopping_lists_listId_transfer
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+POST {{baseUrl}}/api/shopping-lists/{{listId}}/transfer
+Cookie: Recipoke.Session={{sessionCookie}}
+X-RecipeAtlas: 1
+Content-Type: application/json
+
+{
+  "newOwnerUserId": "{{userId}}",
+  "expectedVersion": "{{version}}",
+  "operationId": "{{operationId}}"
+}
+
+
+### get_api_units
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/api/units
+Cookie: Recipoke.Session={{sessionCookie}}
+
+
+### get_health
+# Erfolg: 200; weitere Antworten siehe openapi.yaml
+GET {{baseUrl}}/health
+

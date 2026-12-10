@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import yaml
 
 backend = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -19,7 +20,8 @@ if not (frontend / 'package.json').is_file():
 
 def read_json(path):
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
+        text = path.read_text(encoding='utf-8')
+        return yaml.safe_load(text) if path.suffix == '.yaml' else json.loads(text)
     except FileNotFoundError:
         parser.error(f'Required contract file is missing: {path}. Check the checkout path and pull '
                      'the matching main versions of both repositories; this check does not create files.')
@@ -28,7 +30,7 @@ def read_json(path):
 
 
 pairs = [
-    (backend / 'contracts/recipoke.openapi.json', frontend / 'contracts/recipoke.openapi.json'),
+    (backend / 'docs/api/openapi.yaml', frontend / 'contracts/recipoke.openapi.json'),
     (backend / 'tests/fixtures/quantity-cases.json', frontend / 'src/app/core/utils/fixtures/quantity-cases.json'),
     (backend / 'backend/Recipoke.Domain/Quantities/MeasurementUnits.json', frontend / 'src/app/core/utils/measurement-units.json'),
 ]

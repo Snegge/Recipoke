@@ -10,10 +10,12 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from api_contract import load_contract, compare_runtime
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--check', action='store_true')
+parser.add_argument('--output', type=Path, help='Optional runtime JSON for review; never overwrites the YAML contract.')
 args = parser.parse_args()
 dll = Path(os.environ.get('RECIPOKE_DLL', str(root / 'backend/RecipeAtlas.Api/bin/Debug/net10.0/Recipoke.Api.dll')))
 dotnet = os.environ.get('RECIPOKE_DOTNET', 'dotnet')
@@ -56,9 +58,11 @@ with tempfile.TemporaryDirectory(prefix='recipoke-openapi-') as directory:
             process.terminate(); process.wait(timeout=10)
 document.pop('servers', None)  # Remove the ephemeral test port, never configuration/credentials.
 serialized = json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False)+'\n'
-target = root/'contracts/recipoke.openapi.json'
-if args.check:
-    assert target.read_text() == serialized, 'OpenAPI changed: regenerate and coordinate the frontend contract snapshot.'
-else:
-    target.write_text(serialized)
-print('OpenAPI snapshot verified; Development exposed, Production absent.' if args.check else 'OpenAPI exported; Development exposed, Production absent.')
+compare_runtime(document, load_contract())
+if args.output:
+    if args.check:
+        parser.error('--check cannot be combined with --output')
+    if args.output.resolve() == (root/'docs/api/openapi.yaml').resolve():
+        parser.error('The maintained YAML contract must not be overwritten by a runtime export.')
+    args.output.write_text(serialized, encoding='utf-8')
+print('Runtime matches maintained YAML contract; Development exposed, Production absent.')

@@ -38,13 +38,14 @@ Bootstrap fragt Benutzername, Anzeigename und Passwort verdeckt ab und beendet s
 
 ## API und Verträge
 
-[OpenAPI-Datenstand](contracts/recipoke.openapi.json) und [API-Entwurf](docs/projekt/wiki/API-Entwurf.md) dokumentieren die Schnittstellen. `/openapi/v1.json` ist nur in Development verfügbar. Geschützte Aufrufe verwenden `Recipoke.Session`; schreibende Browseraufrufe zusätzlich `X-RecipeAtlas: 1`. API-Antworten sind `no-store`. JSON-Befehle nutzen `application/json`, Bild-Uploads rohe Binärdaten. Versionsregeln stehen im [Schreibvertrag](docs/shared-editing.md#mutationstabelle).
+Der verbindliche Vertrag liegt in [docs/api/openapi.yaml](docs/api/openapi.yaml). Änderungen werden dort gepflegt; der [API-Entwurf](docs/projekt/wiki/API-Entwurf.md) bleibt als überarbeiteter Wiki-Zwischenstand erhalten. Der [vorherige Live-Wiki-Stand](docs/api/history/API-Entwurf-2026-12-10.md) wurde vor der Änderung gesichert. `/openapi/v1.json` ist nur in Development verfügbar und dient dem Abgleich der Implementierung, nicht als Ersatz für den gepflegten Vertrag. Geschützte Aufrufe verwenden `Recipoke.Session`; schreibende Browseraufrufe zusätzlich `X-RecipeAtlas: 1`. API-Antworten sind `no-store`. JSON-Befehle nutzen `application/json`, Bild-Uploads rohe Binärdaten. Versionsregeln stehen im [Schreibvertrag](docs/shared-editing.md#mutationstabelle).
 
 Rezept- und Bildrouten liegen unter `/api/cookbooks/{cookbookId}/recipes`; alte ungebundene Rezeptpfade sind stillgelegt. `/api/recipes/import` liefert ausschließlich einen Entwurf. Einkaufslisten haben eigene Mitgliedschaften und Operations-IDs; diese Wiederholungsregel gilt nicht für Rezept-POSTs.
 
 ## Prüfungen und Vertragssynchronisation
 
 ```sh
+python3 -m pip install -r tools/requirements-api.txt
 dotnet build --no-restore
 dotnet run --no-build --project tests/Recipoke.Tests
 python3 tests/integration.py
@@ -54,13 +55,55 @@ python3 tests/test_contract_paths.py
 dotnet ef migrations list --no-connect --no-build --context RecipeDb --project backend/RecipeAtlas.Api
 dotnet ef migrations has-pending-model-changes --no-build --context RecipeDb --project backend/RecipeAtlas.Api
 python3 scripts/export_openapi.py --check
+python3 scripts/api_contract.py
+python3 tests/api_contract_smoke.py
+python3 scripts/render_api_docs.py --check
 python3 tests/check_shared_contracts.py ../RecipeAtlasFrontend
 python3 scripts/sync_frontend_contracts.py ../RecipeAtlasFrontend --check
 ```
 
 `dotnet test` ersetzt den eigenen Konsolenrunner nicht. Die Prüfungen verwenden synthetische, temporäre Daten. `test_sqlite_cleanup.py` führt Konten-, Profil- und Konkurrenztests einschließlich Verbindungsfreigabe aus. `--no-connect` ermittelt keinen angewendeten Migrationsstand. PostgreSQL-, Upgrade- und Browserprüfungen stehen in den jeweiligen Betriebsanleitungen.
 
-Unter Windows gegebenenfalls `python` bzw. den installierten Interpreter und `npm.cmd` verwenden. `../RecipeAtlasFrontend` bezeichnet den tatsächlichen Checkout mit `package.json`. Bei beabsichtigten Vertragsänderungen `scripts/export_openapi.py` und `scripts/sync_frontend_contracts.py` ohne `--check` ausführen, beide Änderungen prüfen und die Vertragsprüfungen wiederholen. Mengenregeln und gemeinsame Testdaten stammen aus dem Backend.
+Unter Windows gegebenenfalls `python` bzw. den installierten Interpreter und `npm.cmd` verwenden. `../RecipeAtlasFrontend` bezeichnet den tatsächlichen Checkout mit `package.json`. Bei beabsichtigten Vertragsänderungen zuerst `docs/api/openapi.yaml` bearbeiten, dann `scripts/export_openapi.py --check` ausführen. Dieser Vergleich überschreibt den Vertrag nicht. `scripts/sync_frontend_contracts.py ../RecipeAtlasFrontend` erzeugt die JSON-Kopie für bestehende Frontend-Werkzeuge; dort nicht separat editieren. Beide Änderungen prüfen und Vertragsprüfungen wiederholen. `scripts/render_api_docs.py` aktualisiert Beispiele und den lokalen Wiki-Zwischenstand nur bei bewusstem Dokumentationsupdate; Veröffentlichung separat. Mengenregeln und gemeinsame Testdaten stammen aus dem Backend.
+
+## API-Abgabe und Prüfbarkeit
+
+Für die Prüfung ohne Domain, HTTPS-Zertifikat oder vorhandene Datenbank gibt es eine getrennte, nur lokal erreichbare Compose-Konfiguration. Voraussetzungen: Docker mit laufendem Linux-Daemon und Compose v2; für automatisierte Prüfungen zusätzlich Python 3.10+ und die oben genannten Prüfabhängigkeiten. Im Repository-Hauptverzeichnis:
+
+```sh
+docker compose -p recipoke-classroom -f compose.classroom.yaml build
+docker compose -p recipoke-classroom -f compose.classroom.yaml run --rm --no-deps api --bootstrap-admin
+# Interaktiv course-admin, Anzeigename und eigenes Passwort (mindestens 12 Zeichen) eingeben.
+docker compose -p recipoke-classroom -f compose.classroom.yaml up -d
+curl http://localhost:5080/health
+# Erwartet: HTTP 200 und {"status":"ok"}
+```
+
+Die API läuft unter `http://localhost:5080`; die separate Frontend-SPA ist hierfür nicht nötig. Das eigene Volume `coursework_data` enthält nur die lokalen Kursdaten. Für einen belegten Container-Test aller HTTP-Operationen mit zufälligen Kontozugangsdaten und eigenem temporärem Compose-Projekt:
+
+```sh
+python3 scripts/verify_compose.py
+```
+
+Der Runner baut das Image, führt Bootstrap und `docker compose up` aus, prüft alle 61 dokumentierten HTTP-Operationen und entfernt anschließend nur sein eigens erzeugtes Testprojekt samt Testvolume. Er benötigt keine lokale .NET-Installation. `tests/api_contract_smoke.py` prüft alternativ ein lokal gebautes Backend mit temporärer SQLite-Datenbank. [Beispielanfragen](docs/api/requests.http) liegen für jede Operation vor; Platzhalter für Cookie, IDs und Versionen aus vorherigen Antworten übernehmen. Ein gültiges [Beispielbild](docs/api/example.png) liegt bei. Die [Endpunktmatrix](docs/api/endpoint-checks.md) ordnet jede Operation ihrem Beispiel und HTTP-Test zu. Schemafehler und nicht auflösbare Verweise prüft `scripts/api_contract.py` mit openapi-spec-validator; Redocly ist optional.
+
+| Vertragszusage | Umsetzung / Nachweis / Grenze |
+|---|---|
+| Lesen und Schreiben der Kern-Stories; Erfolgscodes und Antwortinhalt | Implementiert; jede dokumentierte HTTP-Operation wird im vollständigen Smoke-Test erfasst, sonst schlägt er fehl. JSON-Schemas, fachliche Werte, Bildbytes und leere 204-Antworten werden geprüft. |
+| Einheitliches Fehlerformat | Problem Details mit `application/problem+json`; Status und Titel werden geprüft. `code` ist bei Anwendungsfehlern optional, `errors` bei Feldvalidierung. |
+| Berechtigungen | Aktive Konten, Kochbuch- und Shopping-Mitgliedschaften; keine fremden Inhalte allein durch Administratorrolle. Vertiefende Rechteprüfungen: `tests/accounts_integration.py`, `tests/shopping_integration.py`. |
+| Rezept-/Kochbuch-Konfliktschutz | `expectedVersion` bzw. starkes `If-Match`; fehlend 428, fehlerhaft 400, veraltet 409/412. `tests/concurrency_integration.py` prüft auch tatsächlich gleichzeitige Anfragen. |
+| Verlorene Rezept-PUT-Antwort | Erster PUT 200, identische Wiederholung mit alter Version 409, kein zweiter Schreibeffekt; anschließend GET zur Klärung. Kein Wiedergeben der ursprünglichen Erfolgsantwort. |
+| Rezept-/Kochbuch-/Kontoeinladungs-Anlage | Kein Idempotenzschlüssel; erneuter POST kann weitere Ressourcen erzeugen. Das ist eine explizite Vertragsgrenze, keine Exactly-once-Zusage. |
+| Shopping-Wiederholung | Operations-ID und atomarer Erfolgsbeleg; neue Nutzlast mit gleicher ID 409. Nach Entzug von Rechten bzw. Gesamtlöschung kann Wiederholung 403/404 ergeben. |
+| Pagination | Rezeptlisten: page/pageSize/search, stabile Sortierung innerhalb eines Leseaufrufs. Kein Snapshot über mehrere Seiten. Andere Übersichtslisten noch ohne Pagination; Kochbucheinladungen als Fünfer-Warteschlange, Shopping-Liste auf 1000 Artikel begrenzt. Ausbau für große Bestände offen. |
+| Neue optionale Antwortfelder | Vertrag verlangt tolerante Clients; eingefrorene Lesefeld-Fixture und Frontend-Service-Test prüfen ein zusätzliches Feld. Ein historisches App-Binary wird dabei nicht ausgeführt. Änderungen/Entfernung bestehender Felder sind davon nicht gedeckt. |
+| Profile und Kontostatus | Keine öffentliche Versionsvorbedingung; bei paralleler Profilbearbeitung letzte gespeicherte Änderung maßgeblich. |
+| Import | Lokal deterministischer 503-Problem-Details-Test bei fehlendem Modell; erfolgreicher Live-Import und externe Anbieter nicht Teil dieses Nachweises. |
+| SignalR | Separater Transport statt weiterer CRUD-Route. `node tests/shopping_events.mjs ../RecipeAtlasFrontend` prüft autorisierte Ereignisse; keine Zustell-/Offline-Garantie. |
+| Containerstart | Reproduzierbar mit obigen Compose-Befehlen; datierter Ausführungsnachweis unter [API-Vertragsprüfung](docs/verification/api-contract-coursework.md). |
+
+Die drei als Issues veröffentlichten Prüffälle und die Wiki-Sicherung sind im [Veröffentlichungsnachweis](docs/api/publication.json) verlinkt; ihre vollständigen Beschreibungen liegen zusätzlich unter [docs/api/issues](docs/api/issues).
 
 ## Persistenz, Kompatibilität und Upgrade
 

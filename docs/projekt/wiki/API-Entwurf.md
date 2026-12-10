@@ -1,74 +1,1009 @@
 # API-Entwurf
 
-Zugeordnet zu den Kernansichten WF-01 bis WF-07 und den Shopping-Ansichten WF-08 bis WF-10. Die Tabelle beschreibt vorhandene Endpunkte und DTOs. Für Shopping liegen neue lokale [Testnachweise](../../verification/shared-shopping-main.md) vor; die übrigen Einträge bleiben die bisherige statische Bestandsaufnahme. Es ist keine Ersatz-API und keine vollständige OpenAPI-Spezifikation.
+Überarbeiteter Zwischenstand vom 10.12.2026. Ab jetzt wird der Vertrag in [docs/api/openapi.yaml](../../api/openapi.yaml) gepflegt. Diese Wiki-Fassung bleibt als Zwischenstand erhalten.
 
-Alle Pfad-IDs sind GUIDs. JSON-Feldnamen folgen der bestehenden camelCase-Serialisierung. Geschützte Aufrufe nutzen die vorhandene Sitzung; alle schreibenden Anfragen tragen `X-RecipeAtlas: 1`. JSON-Schreibzugriffe verwenden `application/json`, Bild-PUTs einen rohen Binärbody mit passendem Content-Type, **kein Multipart**. `expectedVersion` im JSON bzw. `If-Match` als zitierte GUID bei Bild-/Löschoperationen beziehen sich auf den angezeigten Stand. Wiederholte Sitzungs-/Kontextprüfungen verwenden API-02/API-05.
+## Sicherung des bisherigen Entwurfs
 
-| API-ID | Ressource mit Pfad | HTTP-Methode | Zweck | Wichtigste Anfragefelder / Parameter | Wichtigste Antwortfelder | Bildschirm-ID | User-Story-ID | Status |
-|---|---|---|---|---|---|---|---|---|
-| API-01 | `/api/auth/login` | POST | Sitzung öffnen | JSON `username`, `password` | Kein Antwortinhalt (204), Sitzungscookie | WF-01 | US-01 | vorhanden |
-| API-02 | `/api/auth/me` | GET | Identität/Sitzung prüfen | Sitzungscookie; keine Query | `id`, `username`, `displayName`, `isAdministrator`, `email`, `avatarUrl` (letzte Felder im Core nicht dargestellt) | WF-01 bis WF-05 | US-01; Voraussetzung US-02 bis US-08 | vorhanden |
-| API-03 | `/api/auth/logout` | POST | Sitzung beenden | Leeres JSON-Objekt im vorhandenen Client; Cookie | Kein Antwortinhalt (204) | WF-02 | US-01 | vorhanden |
-| API-04 | `/api/cookbooks` | GET | Zugängliche Kochbücher anzeigen | Keine Pfad-/Queryparameter | Array mit `id`, `name`, `role`, `version`, `description`, `imageUrl`, `recipeCount` | WF-02 | US-02 | vorhanden |
-| API-05 | `/api/cookbooks/{id}` | GET | Gewählten Kontext und Rechte aktuell laden | Pfad `id` = gewählte cookbookId | `id`, `name`, `role`, `version`, `description`, `imageUrl`, `recipeCount` | WF-02 → WF-03; Guards WF-03 bis WF-05 | US-02; Voraussetzung US-03 bis US-08 | vorhanden |
-| API-06 | `/api/cookbooks/{cookbookId}/recipes` | GET | Suchen und blättern | Pfad `cookbookId`; Query `search` max. 200 Zeichen, `page` 1–100000, `pageSize` 1–100; UI sendet 12 | `items[]` mit `id`, `title`, `description`, `servings`, `updatedAtUtc`, `imageUrl`; `total`, `page`, `pageSize` | WF-03 | US-03 | vorhanden |
-| API-07 | `/api/units` | GET | Erlaubte Zutateneinheiten laden | Keine Parameter; Sitzung | Array `code`, `label`, `milliliters` (nullable) | WF-04 | US-04, US-06 | vorhanden |
-| API-08 | `/api/cookbooks/{cookbookId}/recipes/{id}` | GET | Detail, Editor-Ausgangsstand oder Konfliktrevision laden | Pfad `cookbookId`, `id` | `id`, `title`, `description`, `sourceUrl`, `servings`, `ingredients[] {name,quantity,unit,note}`, `steps[]`, `imageUrl`, `createdAtUtc`, `updatedAtUtc`, `version` | WF-04 beim Bearbeiten/Konflikt, WF-05 | US-05, US-06, US-07, US-08 | vorhanden |
-| API-09 | `/api/cookbooks/{cookbookId}/recipes/{id}/image` | GET | Geschütztes Rezeptbild anzeigen | Pfad `cookbookId`, `id`; Editor ggf. Query `v` als Cache-Busting aus version, kein fachlicher API-Parameter | Bildbytes JPEG/PNG/WebP; kein JSON | WF-03, WF-04, WF-05 | US-03, US-05, US-07 | vorhanden |
-| API-10 | `/api/cookbooks/{cookbookId}/recipes` | POST | Manuelles Rezept erstmals speichern | Pfad `cookbookId`; JSON `title`, `description`, `sourceUrl`, `servings`, `ingredients[] {name,quantity,unit,note}`, `steps[]`; keine benötigte Vorversion | Vollständige RecipeResponse wie API-08, neue `id` und `version` (201) | WF-04 | US-04; Basis für US-07 | vorhanden |
-| API-11 | `/api/cookbooks/{cookbookId}/recipes/{id}` | PUT | Vorhandenes Rezept vollständig korrigieren | Pfad `cookbookId`, `id`; Felder wie API-10 plus `expectedVersion` | RecipeResponse wie API-08 mit neuer `version` | WF-04 | US-06; ggf. Textphase US-07 | vorhanden |
-| API-12 | `/api/cookbooks/{cookbookId}/recipes/{id}/image` | PUT | Bild hinzufügen/ersetzen | Pfad `cookbookId`, `id`; rohe Bildbytes max. 5 MiB; `Content-Type`; Header `If-Match` | `imageUrl`, `version`, `updatedAtUtc` | WF-04 | US-07 | vorhanden |
-| API-13 | `/api/cookbooks/{id}/image` | GET | Vorhandenes Cover in Auswahl laden | Pfad `id`; Aufruf nur bei imageUrl | Bildbytes JPEG/PNG/WebP | WF-02 | US-02 | vorhanden |
-| API-14 | `/api/cookbooks/{cookbookId}/recipes/{id}/image` | DELETE | Gespeichertes Rezeptbild entfernen | Pfad `cookbookId`, `id`; Header `If-Match` | `imageUrl` = null, `version`, `updatedAtUtc` | WF-04 | US-07 | vorhanden |
-| API-15 | `/api/cookbooks/{cookbookId}/recipes/{id}` | DELETE | Bestätigtes Rezept dauerhaft entfernen | Pfad `cookbookId`, `id`; Header `If-Match` | Kein Antwortinhalt (204) | WF-05 → WF-03 | US-08 | vorhanden |
-| API-16 | `/api/shopping-lists` | GET | Zugängliche Listen anzeigen | Keine Parameter | Array mit id, name, role, version, preview, activeCount, purchasedCount | WF-08 | US-09 | vorhanden |
-| API-17 | `/api/shopping-lists` | POST | Liste anlegen | `listId`, `name`, `operationId` | listId, version | WF-08 | US-09 | vorhanden |
-| API-18 | `/api/shopping-list-invitations` | GET | Eigene Einladungen anzeigen | Keine Parameter | Array mit id, listId, listName, ownerDisplayName, listVersion | WF-08 | US-10 | vorhanden |
-| API-19 | `/api/shopping-lists/{listId}/invitations` | POST | Bestehendes Konto einladen | `username`, `expectedVersion`, `operationId` | listId, version | WF-10 | US-10 | vorhanden |
-| API-20 | `/api/shopping-lists/{listId}/invitations/{id}/respond` | POST | Einladung beantworten | `accept`, `expectedVersion`, `operationId` | listId, version | WF-08 | US-10 | vorhanden |
-| API-21 | `/api/shopping-lists/{listId}/invitations/{id}` | DELETE | Offene Einladung widerrufen | `If-Match`, `X-Operation-Id` | listId, version | WF-10 | US-10 | vorhanden |
-| API-22 | `/api/shopping-lists/{listId}` | GET | Gemeinsamen Stand laden | Pfad `listId` | id, name, role, version, items[], members[], invitations[] (nur Owner) | WF-09 | US-11 | vorhanden |
-| API-23 | `/api/shopping-lists/{listId}/items` | POST | Textartikel ergänzen | `id`, `text`, `operationId` | listId, version, item | WF-09 | US-11 | vorhanden |
-| API-24 | `/api/shopping-lists/{listId}/items/{id}/reservation` | POST | Bearbeitung reservieren | `token`, `expectedVersion` | token, expiresAtUtc | WF-09 | US-12 | vorhanden |
-| API-25 | `/api/shopping-lists/{listId}/items/{id}` | PUT | Textänderung speichern | `text`, `expectedVersion`, `token`, `operationId` | listId, version, item | WF-09 | US-12 | vorhanden |
-| API-26 | `/api/shopping-lists/{listId}/items/{id}/reservation` | DELETE | Reservierung freigeben | JSON-Body mit `token` | Kein Antwortinhalt (204) | WF-09 | US-12 | vorhanden |
-| API-27 | `/api/shopping-lists/{listId}/items/{id}/purchased` | PUT | Gekauft-Zustand ändern | `purchased`, `expectedVersion`, `operationId` | listId, version, item | WF-09 | US-11 | vorhanden |
-| API-28 | `/api/shopping-lists/{listId}/items/{id}` | DELETE | Artikel entfernen | `If-Match`, `X-Operation-Id` | listId, version, undoUntilUtc | WF-09 | US-13 | vorhanden |
-| API-29 | `/api/shopping-lists/{listId}/items/{id}/restore` | POST | Artikel wiederherstellen | `deletionOperationId`, neue `operationId` | listId, version, item | WF-09 | US-13 | vorhanden |
-| API-30 | `/api/shopping-lists/{listId}` | PUT | Liste umbenennen | `name`, `expectedVersion`, `operationId` | listId, version | WF-10 | US-14 | vorhanden |
-| API-31 | `/api/shopping-lists/{listId}/members/{userId}` | DELETE | Mitglied entfernen | `If-Match`, `X-Operation-Id` | listId, version | WF-10 | US-14 | vorhanden |
-| API-32 | `/api/shopping-lists/{listId}/leave` | POST | Selbst austreten | `expectedVersion`, `operationId` | listId, version | WF-10 | US-14 | vorhanden |
-| API-33 | `/api/shopping-lists/{listId}/transfer` | POST | Eigentum übertragen | `newOwnerUserId`, `expectedVersion`, `operationId` | listId, version | WF-10 | US-14 | vorhanden |
-| API-34 | `/api/shopping-lists/{listId}` | DELETE | Gesamte Liste löschen | `If-Match`, `X-Operation-Id` | Kein Antwortinhalt (204) | WF-10 | US-14 | vorhanden |
-| API-35 | `/api/shopping-events` | SignalR / LongPolling (GET/POST) | Autorisierte Invalidierungen empfangen | Sitzung; Watch(listId); Transport-Aushandlung durch SignalR | Changed(listId), AccessLost(listId); keine Inhaltsdaten oder Schreibbefehle | WF-08 bis WF-10 | US-09 bis US-14 | vorhanden |
+Der zuvor veröffentlichte Entwurf wurde **vor der Änderung unverändert gesichert**: [Wiki-Sicherung](https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/API-Entwurf-Stand-2026-12-10) und [versionierbare lokale Kopie](../../api/history/API-Entwurf-2026-12-10.md). Die bestehende Seitenhistorie bleibt erhalten. Die Sicherung bezeichnet den tatsächlich vorgefundenen Stand; sie behauptet keine nachträgliche Zuordnung zu einem unbekannten ursprünglichen Worksheet-3-Commit.
 
-## Backend-Zugriffe der geplanten Ansichten
+## Langfristiger Vertrag
 
-| Bildschirm | Lesen / Anzeigen | Schreiben / Aktion | Ausschließlich lokal |
-|---|---|---|---|
-| WF-01 | API-02 nach Login | API-01 | Feldvalidierung, Passwort sichtbar/verdeckt |
-| WF-02 | API-02, API-04, optional API-13; beim Öffnen API-05 im Zielguard | API-03 | Auswahl/Navigation; keine Änderung des Kochbuchs |
-| WF-03 | API-02/API-05, API-06, optional API-09 | Keine | Navigation, Debounce; Suche/Blättern lösen dann API-06 aus |
-| WF-04 | API-02/API-05/API-07; bei bestehendem Rezept oder Konflikt API-08; vorhandenes Bild API-09 | API-10 oder API-11; anschließend bei Änderung API-12 oder API-14 | Formular, Reihenfolge durch Zeilenfolge, Vorschau/Resize, Bestätigung beim Verlassen, Konfliktauswahl ohne Speichern |
-| WF-05 | API-02/API-05/API-08, optional API-09; Konflikt bei Löschung erneut API-08 | API-15 nach Bestätigung; danach Liste API-06 | Portionen, Zutatenhäkchen, Öffnen/Abbrechen des Löschdialogs |
-| WF-08 | API-16, API-18; beim Öffnen API-22 | API-17, API-20 | Auswahl/Navigation, Namenseingabe |
-| WF-09 | API-22, API-35 mit erneutem GET | API-23 bis API-29 | Tabwechsel, Entwurf, Fokus, Anzeige der verbleibenden Rücknahme-Zeit |
-| WF-10 | API-22, API-35 mit erneutem GET | API-19, API-21, API-30 bis API-34 | Tabwechsel, Bestätigung öffnen/abbrechen |
+Verbindlicher API-Vertrag für Recipoke. Diese YAML-Datei wird gepflegt; das Wiki hält den überarbeiteten Zwischenstand fest. JSON-Antworten dürfen neue optionale Felder erhalten: Clients ignorieren unbekannte Antwortfelder. Bestehende Felder, Typen und Bedeutungen werden nicht still geändert. Keine automatische Wiederholung unsicherer Schreiboperationen. Problem Details (RFC 9457), ergänzt um optionales code und Validierungs-errors. API-Antworten: Cache-Control: no-store. Eine API-Instanz; keine Offline-Schreibgarantie.
 
-`imageUrl` verweist auf geschützte Bildrouten. `sourceUrl` führt auf Nutzeraktion extern; lokale Anzeigeänderungen benötigen keinen Endpunkt.
+Alle IDs sind UUIDs. Geschützte Aufrufe verwenden das HttpOnly-Cookie `Recipoke.Session`. Schreibende API-Aufrufe benötigen `X-RecipeAtlas: 1`. JSON: `application/json`; Bilder: rohe JPEG/PNG/WebP-Bytes, kein Multipart. Versions-UUIDs kommen aus dem zuletzt angezeigten autorisierten GET; `If-Match` wird stark zitiert. Eine Version ist keine Berechtigung. Unzugängliche Ressourcen werden mit 404 verborgen.
 
-`ShoppingMutationResponse` enthält immer `listId`, `version`, `item`, `undoUntilUtc`; die letzten drei Felder sind nullable. Die Tabelle nennt relevante Felder. Austritt, Selbstentfernung und Ablehnung liefern keine geschützten Inhalte. Listen- und Eintragsversion sind unabhängig. Vollständige Typen: [OpenAPI](../../../contracts/recipoke.openapi.json).
+Fehler: `application/problem+json` mit `type`, `title`, `status` und optional `detail`, `instance`, `code`; Feldvalidierung ergänzt `errors`. Clients werten HTTP-Status und vorhandenes `code` aus, nicht übersetzbare Texte. Auch unbekannte Fehler-Erweiterungen müssen toleriert werden. 204 hat keinen Antwortbody.
 
-## Regeln und begründete Abweichungen
+Beispiel Konflikt: `{"type":"about:blank","title":"Resource changed","status":409,"code":"concurrency_conflict"}`. Der konkrete type/title-Text kann abweichen.
 
-**Keine API-Änderung:** UX-01 bis UX-03 nutzen vorhandene Rollen-/Speicherdaten oder lokale Validierung. „Vorhanden“ beschreibt Implementierung, keine Abnahme.
+Die Rezeptliste ist paginiert. Andere derzeit vollständige Listen werden unten ausdrücklich als Prototypgrenze ausgewiesen; für unbeschränkt große Bestände besteht keine Vollständigkeits-/Performancezusage. Die Einladungswarteschlange liefert fünf Einträge; das ist keine frei navigierbare Pagination.
 
-Die früheren unscoped CRUD-Pfade `/api/recipes/{id}` sind laut Endpunktcode stillgelegt und werden nicht wiederverwendet. Der vorhandene Import-Endpunkt `/api/recipes/import` ist ein bewusster Sonderfall außerhalb der ausgewählten Kernansichten, kein Widerspruch. Ein Rezeptupdate kann das Kochbuch nicht wechseln.
+## Prüfbarkeit
 
-Mengen bleiben Strings, Schritte geordnete Strings. Bilder werden getrennt gespeichert; bei Teilerfolg bleiben Rezept-ID und jüngste Version erhalten. Bei Konflikten wird der Serverstand gelesen und ausdrücklich überprüft, ohne automatischen Schreibzugriff. Es gibt keinen Endpunkt für Zielportionen, Zutatenhäkchen, Foto-Vorschau oder bloße Konfliktauswahl. Rezept-POSTs besitzen keine aus Shopping übertragene Exactly-once-Garantie.
+Je HTTP-Operation stehen Status- und Antwortinhaltprüfungen in [api_contract_smoke.py](../../../tests/api_contract_smoke.py), Beispielanfragen in [requests.http](../../api/requests.http). Der Test meldet fehlende Operationen als Fehler. Der externe Import wird lokal deterministisch mit 503 `ai_not_configured` geprüft, ohne kostenpflichtigen Anbieter. Start, Prüfbefehle und offene Zusagen: [README](../../../README.md#api-abgabe-und-prüfbarkeit).
 
-Berechtigungen: aktive Sitzung für geschützte Aufrufe, Lesezugriff für Owner/Editor/Viewer, Schreibzugriff nur Owner/Editor; unbekannte/unzugängliche Ressourcen nicht offenlegen. Die Fehlerdarstellung nutzt vorhandene ProblemDetails bzw. Feldfehler. Nicht zugeordnete Verwaltungs-/Importendpunkte und vollständige Fehlerkataloge stehen in OpenAPI und den Betriebsanleitungen.
+Die drei Fälle betreffen Rezept-PUT: [verlorene Antwort](../../api/issues/retry.md), [konkurrierende Clients](../../api/issues/concurrency.md), [neues optionales Antwortfeld](../../api/issues/optional-field.md). Veröffentlichte Issue-Links stehen im [Veröffentlichungsnachweis](../../api/publication.json).
 
-## Gemeinsame Listen: Versionen und Wiederholungen
+## Endpunkte
 
-`operationId` bzw. `X-Operation-Id` bleibt bei einer ungewissen Aktion mit identischer Nutzlast gleich; neue Aktionen erhalten neue IDs. Die aktuelle Berechtigung wird auch vor Wiederholung geprüft. Reservierungen gelten 15 Sekunden ohne Verlängerung; Wiederherstellung referenziert die Löschoperation und endet nach fünf Sekunden. HTTP schreibt, SignalR invalidiert; erneutes autorisiertes Lesen gleicht Ereignisverlust aus. Keine Offline-Schreib- oder Zustellgarantie. [Betriebsregeln](../../shared-shopping-lists.md).
+Die bestehende [Zuordnung zu Stories und Wireframes](../../api/history/API-Entwurf-2026-12-10.md) bleibt im gesicherten Entwurf nachvollziehbar. Die folgenden Einträge umfassen zusätzlich Konten- und Verwaltungsoperationen. Maßgeblich für Schemas und Pflichtfelder ist OpenAPI.
+
+### `DELETE /api/account/avatar`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto, ausschließlich eigenes Profil.
+
+Wiederholung: Profil- und Bildersetzung setzen denselben fachlichen Zielzustand erneut; Bildersetzung kann eine neue Bild-URL erzeugen. DELETE avatar ist wiederholbar (204). Kein Antwortbeleg.
+
+Gleichzeitige Änderung: Kein Versionstoken: letzte gespeicherte Profil-/Bildänderung gewinnt. Eindeutigkeit der E-Mail wird geprüft (400).
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_account_avatar` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/account/avatar`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 413: Bild über 5 MiB oder Request über dem Serverlimit.; 415: Bildsignatur wird nicht unterstützt; JPEG, PNG oder WebP verwenden.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto, ausschließlich eigenes Profil.
+
+Wiederholung: Profil- und Bildersetzung setzen denselben fachlichen Zielzustand erneut; Bildersetzung kann eine neue Bild-URL erzeugen. DELETE avatar ist wiederholbar (204). Kein Antwortbeleg.
+
+Gleichzeitige Änderung: Kein Versionstoken: letzte gespeicherte Profil-/Bildänderung gewinnt. Eindeutigkeit der E-Mail wird geprüft (400).
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_account_avatar` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/account/profile`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto, ausschließlich eigenes Profil.
+
+Wiederholung: Profil- und Bildersetzung setzen denselben fachlichen Zielzustand erneut; Bildersetzung kann eine neue Bild-URL erzeugen. DELETE avatar ist wiederholbar (204). Kein Antwortbeleg.
+
+Gleichzeitige Änderung: Kein Versionstoken: letzte gespeicherte Profil-/Bildänderung gewinnt. Eindeutigkeit der E-Mail wird geprüft (400).
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_account_profile` in requests.http; api_contract_smoke.py.
+
+### `GET /api/accounts/{id}/avatar`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto: eigenes Bild, gemeinsames Kochbuch oder ausdrücklich erlaubte Einladungsvorschau; sonst 404.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `get_api_accounts_id_avatar` in requests.http; api_contract_smoke.py.
+
+### `GET /api/admin/accounts`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Administratorkonto. Administration gewährt keinen Zugriff auf fremde Rezepte/Kochbücher.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Derzeit vollständiges Array ohne Pagination. Grenze des Prototyps: für große Bestände nicht zugesagt; vor größerem Betrieb ist ein abgestimmter paginierter Vertrag erforderlich.
+
+**Beispiel/Test:** Block `get_api_admin_accounts` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/admin/accounts/{id}/status`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Administratorkonto. Administration gewährt keinen Zugriff auf fremde Rezepte/Kochbücher.
+
+Wiederholung: Derselbe Zielstatus ist wiederholbar mit 204. Keine wiederholte Security-Stamp-Änderung, wenn der Status schon gilt.
+
+Gleichzeitige Änderung: Kein Versionstoken. Bei entgegengesetzten parallelen Befehlen gilt der zuletzt gespeicherte Zielstatus. Administratoren sind über diese Route nicht deaktivierbar (403).
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_admin_accounts_id_status` in requests.http; api_contract_smoke.py.
+
+### `GET /api/admin/invitations`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Administratorkonto. Administration gewährt keinen Zugriff auf fremde Rezepte/Kochbücher.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Derzeit vollständiges Array ohne Pagination. Grenze des Prototyps: für große Bestände nicht zugesagt; vor größerem Betrieb ist ein abgestimmter paginierter Vertrag erforderlich.
+
+**Beispiel/Test:** Block `get_api_admin_invitations` in requests.http; api_contract_smoke.py.
+
+### `POST /api/admin/invitations`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Administratorkonto. Administration gewährt keinen Zugriff auf fremde Rezepte/Kochbücher.
+
+Wiederholung: Nicht idempotent: erneute Zustellung erzeugt eine weitere Ressource und eine neue ID. Kein Idempotenzschlüssel. Nach verlorener Antwort Bestand prüfen; nicht automatisch erneut senden.
+
+Gleichzeitige Änderung: Unabhängige parallele Anlagen können beide erfolgreich sein und unterschiedliche IDs erzeugen; keine fachliche Duplikaterkennung zugesagt.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_admin_invitations` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/admin/invitations/{id}`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Administratorkonto. Administration gewährt keinen Zugriff auf fremde Rezepte/Kochbücher.
+
+Wiederholung: Erster Widerruf 204; erneuter Widerruf eines nicht mehr offenen Tokens 409 invitation_not_pending.
+
+Gleichzeitige Änderung: Einlösung/Widerruf sind transaktional geordnet; nur Pending kann widerrufen werden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_admin_invitations_id` in requests.http; api_contract_smoke.py.
+
+### `POST /api/auth/login`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 429: Anfragelimit erreicht; später erneut versuchen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Ohne Sitzung; bei Schreiben X-RecipeAtlas: 1. Login benötigt Zugangsdaten, Einladungsaufrufe den geheimen Einladungstoken.
+
+Wiederholung: Erneute gültige Anmeldung liefert 204 und setzt ein Sitzungscookie; keine neue Kontorressource. Fehlversuche zählen zum Lockout/Rate-Limit.
+
+Gleichzeitige Änderung: Parallele Sitzungen sind erlaubt; Login prüft aktuellen Kontostatus. 10 Login-Anfragen je 15 Minuten pro API-Instanz, danach 429.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_auth_login` in requests.http; api_contract_smoke.py.
+
+### `POST /api/auth/logout`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; nur eigene bzw. zugängliche Daten.
+
+Wiederholung: Erster Aufruf 204, nach entferntem Cookie 401. Keine zusätzliche fachliche Wirkung.
+
+Gleichzeitige Änderung: Beendet die aufrufende Sitzung; keine globale Abmeldung aller parallelen Sitzungen.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_auth_logout` in requests.http; api_contract_smoke.py.
+
+### `GET /api/auth/me`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; nur eigene bzw. zugängliche Daten.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `get_api_auth_me` in requests.http; api_contract_smoke.py.
+
+### `POST /api/auth/password`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; nur eigene bzw. zugängliche Daten.
+
+Wiederholung: Erneut mit altem currentPassword: 400. Nach verlorener Antwort neue Anmeldung prüfen; keine automatische Wiederholung.
+
+Gleichzeitige Änderung: Passwortprüfung/Identity-Update; andere Sitzungen werden ungültig. Kein öffentliches expectedVersion-Protokoll.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_auth_password` in requests.http; api_contract_smoke.py.
+
+### `GET /api/cookbook-invitations`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; ausschließlich eigene Einladungen.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Arbeitswarteschlange: höchstens 5 älteste Einladungen, nach Antwort erneut GET. Kein frei navigierbares page-/Cursor-Protokoll.
+
+**Beispiel/Test:** Block `get_api_cookbook_invitations` in requests.http; api_contract_smoke.py.
+
+### `POST /api/cookbook-invitations/{id}`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; ausschließlich eigene Einladungen.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 409; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_cookbook_invitations_id` in requests.http; api_contract_smoke.py.
+
+### `GET /api/cookbooks`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; nur eigene bzw. zugängliche Daten.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Derzeit vollständiges Array ohne Pagination. Grenze des Prototyps: für große Bestände nicht zugesagt; vor größerem Betrieb ist ein abgestimmter paginierter Vertrag erforderlich.
+
+**Beispiel/Test:** Block `get_api_cookbooks` in requests.http; api_contract_smoke.py.
+
+### `POST /api/cookbooks`
+
+**Erfolg:** 201.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ein als anf?ngliches Mitglied genanntes aktives Konto existiert nicht; gesamte Kochbuchanlage wird zur?ckgerollt.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; nur eigene bzw. zugängliche Daten.
+
+Wiederholung: Nicht idempotent: erneute Zustellung erzeugt eine weitere Ressource und eine neue ID. Kein Idempotenzschlüssel. Nach verlorener Antwort Bestand prüfen; nicht automatisch erneut senden.
+
+Gleichzeitige Änderung: Unabhängige parallele Anlagen können beide erfolgreich sein und unterschiedliche IDs erzeugen; keine fachliche Duplikaterkennung zugesagt.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_cookbooks` in requests.http; api_contract_smoke.py.
+
+### `GET /api/cookbooks/{cookbookId}/recipes`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner/Editor/Viewer.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Offset-Pagination: page ab 1 (Standard 1, maximal 100000), pageSize 1–100 (Standard 20), search maximal 200 Zeichen. Sortierung updatedAtUtc absteigend, dann id. Antwort items,total,page,pageSize. Leere/zu hohe Seite: 200 mit leerem items. Bei gleichzeitigen Änderungen sind Verschiebungen/Duplikate zwischen Seiten möglich; kein Snapshot-Cursor.
+
+**Beispiel/Test:** Block `get_api_cookbooks_cookbookId_recipes` in requests.http; api_contract_smoke.py.
+
+### `POST /api/cookbooks/{cookbookId}/recipes`
+
+**Erfolg:** 201.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner oder Editor; Viewer erhält 403, Nichtmitglied 404.
+
+Wiederholung: Nicht idempotent: erneute Zustellung erzeugt eine weitere Ressource und eine neue ID. Kein Idempotenzschlüssel. Nach verlorener Antwort Bestand prüfen; nicht automatisch erneut senden.
+
+Gleichzeitige Änderung: Unabhängige parallele Anlagen können beide erfolgreich sein und unterschiedliche IDs erzeugen; keine fachliche Duplikaterkennung zugesagt.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_cookbooks_cookbookId_recipes` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/cookbooks/{cookbookId}/recipes/{id}`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner oder Editor; Viewer erhält 403, Nichtmitglied 404.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 412; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_cookbooks_cookbookId_recipes_id` in requests.http; api_contract_smoke.py.
+
+### `GET /api/cookbooks/{cookbookId}/recipes/{id}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner/Editor/Viewer.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `get_api_cookbooks_cookbookId_recipes_id` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/cookbooks/{cookbookId}/recipes/{id}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner oder Editor; Viewer erhält 403, Nichtmitglied 404.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 409; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_cookbooks_cookbookId_recipes_id` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/cookbooks/{cookbookId}/recipes/{id}/image`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner oder Editor; Viewer erhält 403, Nichtmitglied 404.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 412; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_cookbooks_cookbookId_recipes_id_image` in requests.http; api_contract_smoke.py.
+
+### `GET /api/cookbooks/{cookbookId}/recipes/{id}/image`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner/Editor/Viewer.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `get_api_cookbooks_cookbookId_recipes_id_image` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/cookbooks/{cookbookId}/recipes/{id}/image`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 413: Bild über 5 MiB oder Request über dem Serverlimit.; 415: Bildsignatur wird nicht unterstützt; JPEG, PNG oder WebP verwenden.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner oder Editor; Viewer erhält 403, Nichtmitglied 404.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 412; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_cookbooks_cookbookId_recipes_id_image` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/cookbooks/{id}`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 412; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_cookbooks_id` in requests.http; api_contract_smoke.py.
+
+### `GET /api/cookbooks/{id}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner/Editor/Viewer.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `get_api_cookbooks_id` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/cookbooks/{id}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 409; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_cookbooks_id` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/cookbooks/{id}/image`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 412; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_cookbooks_id_image` in requests.http; api_contract_smoke.py.
+
+### `GET /api/cookbooks/{id}/image`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner/Editor/Viewer. Zusätzlich Empfänger einer offenen Einladung für die Covervorschau.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `get_api_cookbooks_id_image` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/cookbooks/{id}/image`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 413: Bild über 5 MiB oder Request über dem Serverlimit.; 415: Bildsignatur wird nicht unterstützt; JPEG, PNG oder WebP verwenden.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 412; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_cookbooks_id_image` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/cookbooks/{id}/invitations/{userId}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 412; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_cookbooks_id_invitations_userId` in requests.http; api_contract_smoke.py.
+
+### `POST /api/cookbooks/{id}/leave`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Owner für fremde Mitglieder; Nicht-Owner dürfen selbst austreten/sich entfernen. Owner darf nicht austreten.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 409; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_cookbooks_id_leave` in requests.http; api_contract_smoke.py.
+
+### `GET /api/cookbooks/{id}/members`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Derzeit vollständiges Array ohne Pagination. Grenze des Prototyps: für große Bestände nicht zugesagt; vor größerem Betrieb ist ein abgestimmter paginierter Vertrag erforderlich.
+
+**Beispiel/Test:** Block `get_api_cookbooks_id_members` in requests.http; api_contract_smoke.py.
+
+### `POST /api/cookbooks/{id}/members`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 409; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_cookbooks_id_members` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/cookbooks/{id}/members/{userId}`
+
+**Erfolg:** 200, 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Owner für fremde Mitglieder; Nicht-Owner dürfen selbst austreten/sich entfernen. Owner darf nicht austreten.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 412; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_cookbooks_id_members_userId` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/cookbooks/{id}/members/{userId}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Kochbuch-Owner.
+
+Wiederholung: Keine Antwortwiederholung. Nach erfolgreicher Änderung ist die alte Version verbraucht: dieselbe Anfrage scheitert mit 409; bei inzwischen gelöschter/unzugänglicher Ressource 404 bzw. fehlender Berechtigung 403. Keine zweite Wirkung.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_cookbooks_id_members_userId` in requests.http; api_contract_smoke.py.
+
+### `POST /api/invitations/redeem`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 429: Anfragelimit erreicht; später erneut versuchen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Ohne Sitzung; bei Schreiben X-RecipeAtlas: 1. Login benötigt Zugangsdaten, Einladungsaufrufe den geheimen Einladungstoken.
+
+Wiederholung: Ein Token wird einmal verbraucht. Erneute Einlösung: 400 invalid_invitation, kein zweites Konto.
+
+Gleichzeitige Änderung: Einlösung und Kontoanlage in einer Transaktion; konkurrierende Einlösung desselben Tokens kann nicht zwei Konten erzeugen.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_invitations_redeem` in requests.http; api_contract_smoke.py.
+
+### `POST /api/invitations/validate`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 429: Anfragelimit erreicht; später erneut versuchen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Ohne Sitzung; bei Schreiben X-RecipeAtlas: 1. Login benötigt Zugangsdaten, Einladungsaufrufe den geheimen Einladungstoken.
+
+Wiederholung: Lesender POST: derselbe Token ist wiederholt prüfbar; Status kann sich ändern.
+
+Gleichzeitige Änderung: Keine Einlösung. Antwort Pending/Consumed/Revoked/Expired/Invalid ist nur der aktuelle Stand.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_invitations_validate` in requests.http; api_contract_smoke.py.
+
+### `POST /api/recipes/import`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 422: Unprocessable Entity; 429: Anfragelimit erreicht; später erneut versuchen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 502: Bad Gateway; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.; 504: Gateway Timeout
+
+Berechtigung: Aktives Konto; nur eigene bzw. zugängliche Daten.
+
+Wiederholung: Erzeugt nur einen Entwurf, speichert kein Rezept. Wiederholung kann Anbieter erneut aufrufen, Kosten verursachen und anderen Entwurf liefern.
+
+Gleichzeitige Änderung: Unabhängige Entwürfe; keine Änderung gespeicherter Rezepte. Ohne Modellkonfiguration 503 ai_not_configured; externe Anbieter separat prüfen.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_recipes_import` in requests.http; api_contract_smoke.py.
+
+### `GET /api/shopping-list-invitations`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; nur eigene bzw. zugängliche Daten.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Derzeit vollständiges Array ohne Pagination. Grenze des Prototyps: für große Bestände nicht zugesagt; vor größerem Betrieb ist ein abgestimmter paginierter Vertrag erforderlich.
+
+**Beispiel/Test:** Block `get_api_shopping_list_invitations` in requests.http; api_contract_smoke.py.
+
+### `GET /api/shopping-lists`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Derzeit vollständiges Array ohne Pagination. Grenze des Prototyps: für große Bestände nicht zugesagt; vor größerem Betrieb ist ein abgestimmter paginierter Vertrag erforderlich.
+
+**Beispiel/Test:** Block `get_api_shopping_lists` in requests.http; api_contract_smoke.py.
+
+### `POST /api/shopping-lists`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: Client liefert listId und operationId. Gleiche Anlage wird einmal wirksam; andere Aktion mit belegter Listen-ID ergibt 409, gelöschte ID 404.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_shopping_lists` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/shopping-lists/{listId}`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Listen-Owner.
+
+Wiederholung: Nach erfolgreicher Gesamtlöschung liefert Wiederholung 404. Tombstone verhindert Neuanlage derselben Listen-ID. Kein Erfolgsbeleg bleibt nach Löschung erreichbar.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_shopping_lists_listId` in requests.http; api_contract_smoke.py.
+
+### `GET /api/shopping-lists/{listId}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Vollständiger Listenstand; maximal 1000 aktive oder wiederherstellbare Artikel. Keine Pagination; Mitglieder/Einladungen ebenfalls vollständig.
+
+**Beispiel/Test:** Block `get_api_shopping_lists_listId` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/shopping-lists/{listId}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Listen-Owner.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_shopping_lists_listId` in requests.http; api_contract_smoke.py.
+
+### `POST /api/shopping-lists/{listId}/invitations`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Listen-Owner.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_shopping_lists_listId_invitations` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/shopping-lists/{listId}/invitations/{id}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Listen-Owner.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_shopping_lists_listId_invitations_id` in requests.http; api_contract_smoke.py.
+
+### `POST /api/shopping-lists/{listId}/invitations/{id}/respond`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Ausschließlich eingeladener Empfänger; Wiederholung nach Annahme nur mit noch bestehendem Zugriff.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID. Nach eigenem Austritt, Ablehnung oder Rollen-/Eigentumsverlust kann die Wiederholung 403/404 ergeben; kein Beleg überbrückt entzogene Rechte.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_shopping_lists_listId_invitations_id_respond` in requests.http; api_contract_smoke.py.
+
+### `POST /api/shopping-lists/{listId}/items`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: Client liefert neue Artikel-ID und operationId; keine Listen-Vorversion nötig. Parallele unabhängige Ergänzungen bleiben erhalten. Wiederverwendete Artikel-ID bzw. mehr als 1000 aktive/wiederherstellbare Artikel: 409.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_shopping_lists_listId_items` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/shopping-lists/{listId}/items/{id}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_shopping_lists_listId_items_id` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/shopping-lists/{listId}/items/{id}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_shopping_lists_listId_items_id` in requests.http; api_contract_smoke.py.
+
+### `PUT /api/shopping-lists/{listId}/items/{id}/purchased`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `put_api_shopping_lists_listId_items_id_purchased` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/shopping-lists/{listId}/items/{id}/reservation`
+
+**Erfolg:** 204.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: POST: gleicher Token bei noch gültiger eigener Reservierung liefert dieselbe Ablaufzeit, ohne Verlängerung. Abgelaufener/verwendeter Token oder fremde Reservierung: 409. DELETE: erneute Freigabe ergibt 409, keine zweite Wirkung.
+
+Gleichzeitige Änderung: POST prüft expectedVersion des Artikels (428/400/409). Reservierung gilt 15 Sekunden; fremde Bearbeitung oder verlorene Reservierung ergibt 409. DELETE verlangt den eigenen gültigen Reservierungstoken.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_shopping_lists_listId_items_id_reservation` in requests.http; api_contract_smoke.py.
+
+### `POST /api/shopping-lists/{listId}/items/{id}/reservation`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: POST: gleicher Token bei noch gültiger eigener Reservierung liefert dieselbe Ablaufzeit, ohne Verlängerung. Abgelaufener/verwendeter Token oder fremde Reservierung: 409. DELETE: erneute Freigabe ergibt 409, keine zweite Wirkung.
+
+Gleichzeitige Änderung: POST prüft expectedVersion des Artikels (428/400/409). Reservierung gilt 15 Sekunden; fremde Bearbeitung oder verlorene Reservierung ergibt 409. DELETE verlangt den eigenen gültigen Reservierungstoken.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_shopping_lists_listId_items_id_reservation` in requests.http; api_contract_smoke.py.
+
+### `POST /api/shopping-lists/{listId}/items/{id}/restore`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; bei bestehender Liste Owner oder Member.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID.
+
+Gleichzeitige Änderung: Nur der löschende Nutzer, innerhalb von 5 Sekunden, mit deletionOperationId. Abgelaufene/ersetzte Löschung ergibt 409; keine spätere Änderung wird überschrieben.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_shopping_lists_listId_items_id_restore` in requests.http; api_contract_smoke.py.
+
+### `POST /api/shopping-lists/{listId}/leave`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Owner für fremde Mitglieder; Member darf sich selbst entfernen/austreten. Owner muss vorher Eigentum übertragen.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID. Nach eigenem Austritt, Ablehnung oder Rollen-/Eigentumsverlust kann die Wiederholung 403/404 ergeben; kein Beleg überbrückt entzogene Rechte.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_shopping_lists_listId_leave` in requests.http; api_contract_smoke.py.
+
+### `DELETE /api/shopping-lists/{listId}/members/{userId}`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 412: If-Match stimmt nicht mit der aktuellen Version überein; keine Änderung.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Owner für fremde Mitglieder; Member darf sich selbst entfernen/austreten. Owner muss vorher Eigentum übertragen.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID. Nach eigenem Austritt, Ablehnung oder Rollen-/Eigentumsverlust kann die Wiederholung 403/404 ergeben; kein Beleg überbrückt entzogene Rechte.
+
+Gleichzeitige Änderung: If-Match als einzelne stark zitierte Versions-UUID ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 412. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `delete_api_shopping_lists_listId_members_userId` in requests.http; api_contract_smoke.py.
+
+### `POST /api/shopping-lists/{listId}/transfer`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 400: Ungültige Eingabe, JSON oder Version; keine fachliche Änderung.; 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 404: Ressource fehlt oder ist für dieses Konto nicht zugänglich.; 409: Versions- oder Zustandskonflikt; code und aktuellen autorisierten Zustand prüfen.; 428: Erforderliche Version fehlt; zuerst aktuellen Stand lesen.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Listen-Owner.
+
+Wiederholung: Identische logische Aktion mit gleicher operationId (bei DELETE X-Operation-Id) und identischer Nutzlast wiederholen. Atomar gespeicherter Erfolgsbeleg verhindert doppelte Wirkung; abweichende Nutzlast unter gleicher ID ergibt 409 operation_id_reused. Aktuelle Berechtigung wird vor dem Beleg geprüft. Neue Aktion braucht neue UUID. Nach eigenem Austritt, Ablehnung oder Rollen-/Eigentumsverlust kann die Wiederholung 403/404 ergeben; kein Beleg überbrückt entzogene Rechte.
+
+Gleichzeitige Änderung: expectedVersion im JSON ist erforderlich: fehlend 428, fehlerhaft 400, veraltet 409. Versionsvergleich und Änderung erfolgen atomar. Zwei Änderungen derselben Version können nicht beide erfolgreich sein. Danach autorisiert neu lesen und bewusst entscheiden.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `post_api_shopping_lists_listId_transfer` in requests.http; api_contract_smoke.py.
+
+### `GET /api/units`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 401: Aktive Anmeldung fehlt oder Sitzung ist ungültig.; 403: Rolle/Aktion nicht erlaubt oder X-RecipeAtlas: 1 fehlt.; 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.; 503: Setup oder benötigte Provider-/Einladungskonfiguration fehlt.
+
+Berechtigung: Aktives Konto; nur eigene bzw. zugängliche Daten.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Kleine feste Einheitenliste vollständig; keine Pagination.
+
+**Beispiel/Test:** Block `get_api_units` in requests.http; api_contract_smoke.py.
+
+### `GET /health`
+
+**Erfolg:** 200.
+
+**Wichtigste Fehler:** 500: Unerwarteter Serverfehler; Ausgang einer Schreibanfrage vor Wiederholung klären.
+
+Berechtigung: Öffentlich, auch vor abgeschlossenem Setup.
+
+Wiederholung: Lesend und ohne fachliche Änderung wiederholbar; der gelesene Zustand kann inzwischen neuer sein.
+
+Gleichzeitige Änderung: Kein Schreibzugriff. Kein über mehrere Requests fixierter Snapshot.
+
+Pagination: Nicht anwendbar (Einzelressource oder Schreibantwort).
+
+**Beispiel/Test:** Block `get_health` in requests.http; api_contract_smoke.py.
+
+## Realtime und frühere Pfade
+
+`/api/shopping-events` ist ein SignalR-Hub mit Transportaushandlung, keine zusätzliche CRUD-Operation. HTTP führt Änderungen aus; `Changed`/`AccessLost` invalidieren autorisiert. Keine Ereignis-Zustellgarantie; erneutes GET gleicht Verlust aus. Beispiel und automatisierter Protokolltest: `tests/shopping_events.mjs`. Stillgelegte ungebundene `/api/recipes/{id}`-Pfade bleiben 404 und werden nicht wiederverwendet.

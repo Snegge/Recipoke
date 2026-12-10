@@ -1,0 +1,14 @@
+# Isolated, local-only coursework environment. Never mounts production volumes.
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:${RECIPOKE_CLASSROOM_PORT:-5080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Accounts__PublicAppUrl: http://localhost:5080
+      RecipeText__ApiKey: ""
+    volumes:
+      - coursework_data:/app/data
+volumes:
+  coursework_data:
