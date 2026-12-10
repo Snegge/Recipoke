@@ -18,7 +18,13 @@ function Invoke-GitLab([string]$Path, [string]$Method = 'GET', $Data = $null) {
         $params.ContentType = 'application/json; charset=utf-8'
     }
     $response = Invoke-WebRequest @params
-    [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) | ConvertFrom-Json
+    $parsed = [Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()) | ConvertFrom-Json
+    return $parsed
+}
+
+function Same-Content([string]$First, [string]$Second) {
+    # GitLab normalizes CRLF and final whitespace; compare all actual text.
+    return ($First.Replace("`r`n", "`n").TrimEnd() -ceq $Second.Replace("`r`n", "`n").TrimEnd())
 }
 
 try {
@@ -41,7 +47,7 @@ try {
         return "]($web/-/blob/$RepositoryRef/$relative$anchor)"
     })
     $current = Invoke-GitLab 'wikis/API-Entwurf'
-    if ($current.content -cne $backup -and $current.content -cne $content) {
+    if (-not (Same-Content $current.content $backup) -and -not (Same-Content $current.content $content)) {
         throw 'Live Wiki changed since backup. Review intervening edits before publication.'
     }
     $pages = Invoke-GitLab 'wikis?per_page=100'
@@ -49,7 +55,7 @@ try {
         $null = Invoke-GitLab 'wikis' 'POST' @{title=$archiveSlug; format='markdown'; content=$backup}
     }
     $archived = Invoke-GitLab "wikis/$archiveSlug"
-    if ($archived.content -cne $backup) { throw 'Archive content does not match the saved original.' }
+    if (-not (Same-Content $archived.content $backup)) { throw 'Archive content does not match the saved original.' }
     # Check all pages; do not duplicate issues if a previous run stopped after POST.
     $issues = @()
     for ($page=1; ; $page++) {
@@ -61,26 +67,27 @@ try {
     foreach ($name in @('retry', 'concurrency', 'optional-field')) {
         $description = [IO.File]::ReadAllText((Join-Path $root "docs/api/issues/$name.md"))
         $title = ($description -split "`n", 2)[0].TrimStart('#', ' ').TrimEnd()
-        $description += "`n`nVertrag: $web/-/blob/$RepositoryRef/docs/api/openapi.yaml`n"
+        # GitLab strips trailing whitespace from issue descriptions.
+        $description = $description.TrimEnd() + "`n`nVertrag: $web/-/blob/$RepositoryRef/docs/api/openapi.yaml"
         $found = @($issues | Where-Object { $_.title -ceq $title })
         if ($found.Count -gt 1) { throw "Ambiguous existing issue: $title" }
         if ($found.Count -eq 0) {
             $issue = Invoke-GitLab 'issues' 'POST' @{title=$title; description=$description}
         } else {
             $issue = $found[0]
-            if ($issue.description -cne $description) {
+            if (-not (Same-Content $issue.description $description)) {
                 $issue = Invoke-GitLab "issues/$($issue.iid)" 'PUT' @{description=$description}
             }
         }
         $verified = Invoke-GitLab "issues/$($issue.iid)"
-        if ($verified.description -cne $description) { throw 'Published issue verification failed.' }
+        if (-not (Same-Content $verified.description $description)) { throw 'Published issue verification failed.' }
         $published += @{file="docs/api/issues/$name.md"; iid=$verified.iid; url=$verified.web_url; title=$verified.title}
     }
-    if ($current.content -cne $content) {
+    if (-not (Same-Content $current.content $content)) {
         $null = Invoke-GitLab 'wikis/API-Entwurf' 'PUT' @{content=$content; format='markdown'}
     }
     $verifiedWiki = Invoke-GitLab 'wikis/API-Entwurf'
-    if ($verifiedWiki.content -cne $content) { throw 'Published Wiki verification failed.' }
+    if (-not (Same-Content $verifiedWiki.content $content)) { throw 'Published Wiki verification failed.' }
     $record = @{date='2026-12-10'; repository_ref=$RepositoryRef; wiki="$web/-/wikis/API-Entwurf";
                 archive="$web/-/wikis/$archiveSlug"; issues=$published}
     [IO.File]::WriteAllText((Join-Path $root 'docs/api/publication.json'), ($record | ConvertTo-Json -Depth 6)+"`n", [Text.UTF8Encoding]::new($false))

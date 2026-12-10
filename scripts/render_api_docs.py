@@ -98,7 +98,7 @@ wiki.extend(['## Realtime und frühere Pfade', '',
              'erneutes GET gleicht Verlust aus. Beispiel und automatisierter Protokolltest: `tests/shopping_events.mjs`. '
              'Stillgelegte ungebundene `/api/recipes/{id}`-Pfade bleiben 404 und werden nicht wiederverwendet.', ''])
 outputs={'docs/projekt/wiki/API-Entwurf.md':'\n'.join(wiki),
-         'docs/api/requests.http':'\n'.join(http), 'docs/api/endpoint-checks.md':'\n'.join(matrix)+'\n'}
+         'docs/api/requests.http':'\n'.join(http).rstrip()+'\n', 'docs/api/endpoint-checks.md':'\n'.join(matrix)+'\n'}
 for path, text in outputs.items():
     target=ROOT/path
     if args.check:

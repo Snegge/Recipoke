@@ -1,0 +1,26 @@
+{
+    "date":  "2026-12-10",
+    "wiki":  "https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/API-Entwurf",
+    "issues":  [
+                   {
+                       "iid":  21,
+                       "title":  "API-Vertragsfall 1: Rezept-PUT nach verlorener Erfolgsantwort",
+                       "url":  "https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/21",
+                       "file":  "docs/api/issues/retry.md"
+                   },
+                   {
+                       "iid":  22,
+                       "title":  "API-Vertragsfall 2: Zwei Rezeptänderungen auf derselben Version",
+                       "url":  "https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/22",
+                       "file":  "docs/api/issues/concurrency.md"
+                   },
+                   {
+                       "iid":  23,
+                       "title":  "API-Vertragsfall 3: Alte App toleriert neues optionales Rezeptfeld",
+                       "url":  "https://gitlab.rlp.net/mab-ws2026/recipoke/-/work_items/23",
+                       "file":  "docs/api/issues/optional-field.md"
+                   }
+               ],
+    "archive":  "https://gitlab.rlp.net/mab-ws2026/recipoke/-/wikis/API-Entwurf-Stand-2026-12-10",
+    "repository_ref":  "docs/api-contract-coursework"
+}

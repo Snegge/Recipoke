@@ -687,4 +687,3 @@ Cookie: Recipoke.Session={{sessionCookie}}
 ### get_health
 # Erfolg: 200; weitere Antworten siehe openapi.yaml
 GET {{baseUrl}}/health
-
