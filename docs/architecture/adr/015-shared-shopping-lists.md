@@ -24,7 +24,7 @@ LongPolling erhält den bestehenden Browser-Schreibheader, den WebSockets nicht 
 
 ## Vertrag und Clientverantwortung
 
-Vorbedingungen gemäß ADR 014: JSON `expectedVersion`, starkes `If-Match` für fachliche DELETEs; fehlend 428, ungültig 400, veraltet JSON 409/Header 412. Fachliche DELETEs tragen `X-Operation-Id`; Reservierungsfreigabe verwendet stattdessen ihren Token. JSON-Booleans sind Pflichtfelder. Name 1–100, Text 1–500 Zeichen, höchstens 1000 aktive oder wiederherstellbare Artikel. Routen/Antwortfelder: [API-Entwurf](../../projekt/SHARED-SHOPPING-API.md), vollständige Typen: [OpenAPI](../../../contracts/recipoke.openapi.json).
+Vorbedingungen gemäß ADR 014: JSON `expectedVersion`, starkes `If-Match` für fachliche DELETEs; fehlend 428, ungültig 400, veraltet JSON 409/Header 412. Fachliche DELETEs tragen `X-Operation-Id`; Reservierungsfreigabe verwendet stattdessen ihren Token. JSON-Booleans sind Pflichtfelder. Name 1–100, Text 1–500 Zeichen, höchstens 1000 aktive oder wiederherstellbare Artikel. Routen/Antwortfelder: [API-Entwurf](../../projekt/SHARED-SHOPPING-API.md), vollständige Typen: [OpenAPI](../../../docs/api/openapi.yaml).
 
 Clientzustand bleibt seitenlokal: geladene Daten, Entwürfe, Reservierungen und unveränderliche ungewisse Aufträge. Antwortverlust bedeutet unbekanntes Ergebnis; identisch wiederholen und danach aktuellen Stand lesen. Bekannter Konflikt benötigt bewussten neuen Versuch, niemals blind neueren Token. Hintergrundantworten dürfen Entwürfe und geprüfte Ausgangsversion nicht ersetzen. Zugriffsverlust sperrt Schreiben und erhält kopierbaren Text; ausdrücklicher Kontowechsel leert private Zustände.
 

@@ -11,15 +11,15 @@ Bootstrap fragt Benutzername, Anzeigename und Passwort (12–256 Zeichen) ab. Ve
 <a id="upgrade-an-existing-installation"></a>
 ## Bestehende Installation aktualisieren
 
-Die folgenden Schritte betreffen das Upgrade einer **alten SQLite-Installation ohne individuelle Konten**. PostgreSQL: [Cloud-Anleitung](cloud-deployment.md). Bereits eingerichtete Kontoinstallationen brauchen keinen erneuten Bootstrap.
+Die folgenden Schritte betreffen das Upgrade einer **alten SQLite-Installation ohne individuelle Konten**. Die bisherige HTTPS-Konfiguration hei?t jetzt `compose.production.yaml`; einen bisher benutzten eigenen Compose-Projektnamen weiterhin mit `-p` angeben. F?r lokale Kurskonten stattdessen die Standarddatei ohne `-f` verwenden. PostgreSQL: [Cloud-Anleitung](cloud-deployment.md). Bereits eingerichtete Kontoinstallationen brauchen keinen erneuten Bootstrap.
 
 1. Schreibzugriffe und API stoppen. Alte Backend-/Frontend-Versionen, Konfiguration, absolutes `DataDirectory`, Compose-Projekt und Volumes erfassen.
 2. Gesamtes Datenverzeichnis einschließlich Journals/WAL und `keys/` sowie Konfiguration geschützt sichern. Keine einzelne laufende SQLite-Datei kopieren:
 
    ```sh
    mkdir -p backups
-   docker compose stop api
-   docker compose cp api:/app/data backups/pre-accounts-data
+   docker compose -f compose.production.yaml stop api
+   docker compose -f compose.production.yaml cp api:/app/data backups/pre-accounts-data
    chmod -R go-rwx backups
    ```
 
@@ -27,8 +27,8 @@ Die folgenden Schritte betreffen das Upgrade einer **alten SQLite-Installation o
 4. Migration und Bootstrap bei gestoppter API ausführen:
 
    ```sh
-   docker compose build
-   docker compose run --rm --no-deps api --bootstrap-admin
+   docker compose -f compose.production.yaml build
+   docker compose -f compose.production.yaml run --rm --no-deps api --bootstrap-admin
    ```
 
    Alternativ mit lokalem SDK und **tatsächlichem Bestandspfad**:
@@ -41,7 +41,7 @@ Die folgenden Schritte betreffen das Upgrade einer **alten SQLite-Installation o
    CLI und API müssen dasselbe `DataDirectory` verwenden; die Design-Time-Datenbank ist kein Ziel für den Bestand.
 5. `AccountsAndCookbooks` ordnet alte Rezepte einer deaktivierten, passwortlosen Übergangsidentität und deren Kochbuch zu. IDs, Mengen, Reihenfolge, Zeitstempel und Bildbytes bleiben erhalten. Bis zum `AccountSetups`-Marker antwortet `/api` mit 503; `/health` bleibt reine Prozessprüfung.
 6. Bootstrap aktiviert diese Identität, setzt das Identity-Passwort, benennt das vorhandene Kochbuch `Personal cookbook` und schreibt den Setup-Marker atomar. Unterbrechung rollt zurück; Wiederholung nach Abschluss verändert keine Zugangsdaten.
-7. Zusammengehörige Versionen mit `docker compose up -d` starten, neu anmelden und Rezeptanzahl, Mengen, Reihenfolgen sowie Bilder vergleichen. Alte `RecipeAtlas.Session`-Cookies sind ungültig. `/api/auth/me` und `/api/cookbooks` prüfen; Bildantworten nutzen nun kochbuchgebundene URLs.
+7. Zusammengehörige Versionen mit `docker compose -f compose.production.yaml up -d` starten, neu anmelden und Rezeptanzahl, Mengen, Reihenfolgen sowie Bilder vergleichen. Alte `RecipeAtlas.Session`-Cookies sind ungültig. `/api/auth/me` und `/api/cookbooks` prüfen; Bildantworten nutzen nun kochbuchgebundene URLs.
 
 ### Schema prüfen
 
@@ -64,7 +64,7 @@ Nur mit vertrauenswürdigem Serverzugriff und gestoppter API:
 ```sh
 dotnet run --no-build --project backend/RecipeAtlas.Api -- --recover-admin
 # Alternativ im Container mit denselben Volumes und derselben Konfiguration:
-docker compose run --rm --no-deps api --recover-admin
+docker compose -f compose.production.yaml run --rm --no-deps api --recover-admin
 ```
 
 Bestehenden Administrator und neues Passwort verdeckt eingeben. Recovery aktiviert das Konto, setzt Passwort und Sperrstatus zurück und widerruft frühere Sitzungen atomar. Sie legt keinen Administrator an und befördert keine normalen Konten. Danach API starten und neu anmelden.

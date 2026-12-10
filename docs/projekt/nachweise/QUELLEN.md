@@ -21,7 +21,7 @@ Stand: 18.11.2026. B = aktuelles Backend-Repository; F = eindeutig zugehöriges 
 
 ## Q-04 – Rezeptvertrag, Speicherung und Suche
 
-- B: [Endpunkte](../../../backend/RecipeAtlas.Api/Features/Recipes/Api/RecipeEndpoints.cs), [DTOs](../../../backend/RecipeAtlas.Api/Features/Recipes/Application/RecipeContracts.cs), [Validierung](../../../backend/RecipeAtlas.Api/Features/Recipes/Application/RecipeValidation.cs), [Suche und Seiteneinteilung](../../../backend/RecipeAtlas.Api/Features/Recipes/Application/ListRecipes.cs), [Domain](../../../backend/Recipoke.Domain/Recipes/Recipe.cs), [OpenAPI-Datenstand](../../../contracts/recipoke.openapi.json).
+- B: [Endpunkte](../../../backend/RecipeAtlas.Api/Features/Recipes/Api/RecipeEndpoints.cs), [DTOs](../../../backend/RecipeAtlas.Api/Features/Recipes/Application/RecipeContracts.cs), [Validierung](../../../backend/RecipeAtlas.Api/Features/Recipes/Application/RecipeValidation.cs), [Suche und Seiteneinteilung](../../../backend/RecipeAtlas.Api/Features/Recipes/Application/ListRecipes.cs), [Domain](../../../backend/Recipoke.Domain/Recipes/Recipe.cs), [OpenAPI-Datenstand](../../../docs/api/openapi.yaml).
 - F: API-Service (`RecipeAtlasFrontend/src/app/core/services/recipe-api.service.ts`), Modelle (`RecipeAtlasFrontend/src/app/core/models/recipe.model.ts`), Liste (`RecipeAtlasFrontend/src/app/features/recipes/pages/recipe-list/recipe-list.component.ts`), Listen-Template (`RecipeAtlasFrontend/src/app/features/recipes/pages/recipe-list/recipe-list.component.html`).
 
 ## Q-05 – Editor, Bild und Konflikte

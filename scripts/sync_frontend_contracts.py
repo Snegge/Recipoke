@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import yaml
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -18,7 +19,8 @@ if not (frontend / 'package.json').is_file():
 
 def read_json(path):
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
+        text = path.read_text(encoding='utf-8')
+        return yaml.safe_load(text) if path.suffix == '.yaml' else json.loads(text)
     except FileNotFoundError:
         parser.error(f'Required contract file is missing: {path}. Check the checkout path and pull '
                      'the matching main versions of both repositories. --check does not synchronise files.')
@@ -29,7 +31,7 @@ def read_json(path):
 pairs = [
     (root / 'backend/Recipoke.Domain/Quantities/MeasurementUnits.json', frontend / 'src/app/core/utils/measurement-units.json'),
     (root / 'tests/fixtures/quantity-cases.json', frontend / 'src/app/core/utils/fixtures/quantity-cases.json'),
-    (root / 'contracts/recipoke.openapi.json', frontend / 'contracts/recipoke.openapi.json'),
+    (root / 'docs/api/openapi.yaml', frontend / 'contracts/recipoke.openapi.json'),
 ]
 # Read source contracts before writing any target file.
 values = [(source, target, read_json(source)) for source, target in pairs]
@@ -43,7 +45,7 @@ for source, target, value in values:
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists() or read_json(target) != value:
             target.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    if source.name != 'recipoke.openapi.json':
+    if source.suffix != '.yaml':
         canonical = json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         fingerprints[target.relative_to(frontend).as_posix()] = hashlib.sha256(canonical.encode()).hexdigest()
 manifest = frontend / 'contracts/quantity-fingerprints.json'
