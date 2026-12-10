@@ -4,6 +4,22 @@ Recipoke verwaltet private Rezepte, geteilte Kochbücher und unabhängige Einkau
 
 ## Einstieg
 
+**Lokal mit Docker:** Docker Desktop starten; dieses Repository und `RecipeAtlasFrontend` müssen nebeneinander liegen. Im Backend-Verzeichnis genügt:
+
+```sh
+docker compose up -d --build
+```
+
+Die Oberfläche läuft unter **http://localhost:4200**, das Backend unter `http://localhost:5080`. Ein separater npm-Start ist nicht nötig. Nur bei einer frischen Datenbank einmal ein Konto einrichten:
+
+```sh
+docker compose run --rm api --bootstrap-admin
+```
+
+Benutzername, Anzeigename und eigenes Passwort eingeben, danach in der Oberfläche anmelden. Spätere Starts: `docker compose up -d`; Stoppen: `docker compose down` (Daten bleiben erhalten, kein `-v`). Frühere Kursdaten im Volume `recipoke-classroom_coursework_data` werden weiterverwendet. Eine bestehende HTTPS-Installation verwendet jetzt ausdrücklich `compose.production.yaml` mit ihrem bisherigen Projektnamen; siehe [HTTPS-Containerbetrieb](#https-containerbetrieb).
+
+**Alternativ ohne Docker:**
+
 Voraussetzungen: .NET SDK 10.0.401 (bisheriger Prüfstand; kein `global.json` im Repository), Python 3 für Prüfungen. Befehle im Backend-Verzeichnis ausführen:
 
 ```sh
@@ -68,18 +84,17 @@ Unter Windows gegebenenfalls `python` bzw. den installierten Interpreter und `np
 
 ## API-Abgabe und Prüfbarkeit
 
-Für die Prüfung ohne Domain, HTTPS-Zertifikat oder vorhandene Datenbank gibt es eine getrennte, nur lokal erreichbare Compose-Konfiguration. Voraussetzungen: Docker mit laufendem Linux-Daemon und Compose v2; für automatisierte Prüfungen zusätzlich Python 3.10+ und die oben genannten Prüfabhängigkeiten. Im Repository-Hauptverzeichnis:
+Die Standard-Konfiguration `compose.yaml` startet Backend und Oberfläche ohne Domain oder HTTPS-Zertifikat, nur lokal erreichbar. Voraussetzungen: Docker mit laufendem Linux-Daemon und Compose v2 sowie der benachbarte Frontend-Checkout; für automatisierte Prüfungen zusätzlich Python 3.10+ und die oben genannten Prüfabhängigkeiten. Im Repository-Hauptverzeichnis:
 
 ```sh
-docker compose -p recipoke-classroom -f compose.classroom.yaml build
-docker compose -p recipoke-classroom -f compose.classroom.yaml run --rm --no-deps api --bootstrap-admin
+docker compose up -d --build
+docker compose run --rm api --bootstrap-admin
 # Interaktiv course-admin, Anzeigename und eigenes Passwort (mindestens 12 Zeichen) eingeben.
-docker compose -p recipoke-classroom -f compose.classroom.yaml up -d
 curl http://localhost:5080/health
 # Erwartet: HTTP 200 und {"status":"ok"}
 ```
 
-Die API läuft unter `http://localhost:5080`; die separate Frontend-SPA ist hierfür nicht nötig. Das eigene Volume `coursework_data` enthält nur die lokalen Kursdaten. Für einen belegten Container-Test aller HTTP-Operationen mit zufälligen Kontozugangsdaten und eigenem temporärem Compose-Projekt:
+Die API läuft unter `http://localhost:5080`, die Oberfläche unter `http://localhost:4200`. Das eigene Volume `coursework_data` enthält nur die lokalen Kursdaten. Die zusätzliche `compose.classroom.yaml` bleibt als reine Backend-Prüfumgebung ohne Frontend-Checkout erhalten. Für einen belegten Container-Test aller HTTP-Operationen mit zufälligen Kontozugangsdaten und eigenem temporärem Compose-Projekt:
 
 ```sh
 python3 scripts/verify_compose.py
@@ -121,19 +136,20 @@ Standardpfad: `backend/RecipeAtlas.Api/data/`, darin `recipes.db` und `keys/`; `
 | `Recipoke.Session` | Identity-Cookie: HttpOnly, SameSite Strict, Secure in Production, Pfad `/api`, 14 Tage ohne Verlängerung |
 | `RECIPOKE_DOTNET`, `RECIPE_ATLAS_DOTNET` | Interpreterwahl der Integrationstests; erster Wert hat Vorrang, keine Serverkonfiguration |
 
-## Lokaler Containerbetrieb
+<a id="lokaler-containerbetrieb"></a>
+## HTTPS-Containerbetrieb
 
-Eine API-Instanz, dauerhafter Datenträger und HTTPS über Caddy; SPA und API müssen dieselbe Origin verwenden:
+Die bisherige HTTPS-Konfiguration liegt in `compose.production.yaml`. Sie verwendet weiterhin `recipe_data` und standardmäßig den ursprünglichen Projektnamen `recipeatlas`; bei einer Installation mit eigenem `-p` diesen Namen ausdrücklich beibehalten. Eine API-Instanz, dauerhafter Datenträger und HTTPS über Caddy; SPA und API müssen dieselbe Origin verwenden:
 
 ```sh
 cp .env.example .env
 chmod 600 .env
 # RECIPE_ATLAS_DOMAIN setzen, vorhandene Provider-Geheimnisse sicher übernehmen.
-docker compose build
+docker compose -f compose.production.yaml build
 # Bei bestehender Installation vorher API stoppen und vollständiges Backup anlegen.
-docker compose run --rm --no-deps api --bootstrap-admin
-docker compose up -d
-docker compose logs --tail=100 api caddy
+docker compose -f compose.production.yaml run --rm --no-deps api --bootstrap-admin
+docker compose -f compose.production.yaml up -d
+docker compose -f compose.production.yaml logs --tail=100 api caddy
 ```
 
 Kein `down -v`: Es würde das Datenvolume entfernen. Der Backend-Caddyfile vermittelt API-Anfragen; die SPA-Bereitstellung beschreibt das Frontend-Repository. Für das gemeinsame Cloud-Image gilt der [Cloud-Ablauf](docs/cloud-deployment.md). Öffentliche Hülle und private API bleiben beim PWA-Caching getrennt ([ADR 016](docs/architecture/adr/016-installable-webapp.md)).

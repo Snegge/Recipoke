@@ -1,32 +1,26 @@
+# Local application: docker compose up --build
+# Reuses the volume from the previously documented recipoke-classroom commands.
+name: recipoke-classroom
 services:
   api:
     build: .
-    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5080:8080"
     environment:
-      Accounts__PublicAppUrl: https://${RECIPE_ATLAS_DOMAIN:?Set RECIPE_ATLAS_DOMAIN in .env}
-      Accounts__InvitationHours: ${ACCOUNTS_INVITATION_HOURS:-72}
-      RecipeText__ApiKey: ${RecipeText__ApiKey:-}
-      RecipeText__Model: ${RecipeText__Model:-gemini-flash-latest}
+      ASPNETCORE_ENVIRONMENT: Development
+      Accounts__PublicAppUrl: http://localhost:4200
+      RecipeText__ApiKey: ""
     volumes:
-      - recipe_data:/app/data
-    # No public API port. All external traffic goes through Caddy and HTTPS.
+      - coursework_data:/app/data
 
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
+  frontend:
+    build: ../RecipeAtlasFrontend
     depends_on:
       - api
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:4200:80"
     environment:
-      RECIPE_ATLAS_DOMAIN: ${RECIPE_ATLAS_DOMAIN:?Set RECIPE_ATLAS_DOMAIN in .env}
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+      RECIPE_ATLAS_DOMAIN: http://localhost
 
 volumes:
-  recipe_data:
-  caddy_data:
-  caddy_config:
+  coursework_data:

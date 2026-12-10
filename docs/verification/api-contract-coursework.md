@@ -27,3 +27,9 @@ Der Import-Endpunkt wird ohne Modellschlüssel mit 503 und `code=ai_not_configur
 Dies ist ein lokaler Nachweis, kein behaupteter gehosteter CI-Lauf oder Produktions-/TLS-Test. Die ursprüngliche Produktions-Compose-Konfiguration bleibt bestehen; für die Abgabe wurde die separate `compose.classroom.yaml` tatsächlich ausgeführt. Bekannte Grenzen (andere Listen noch ohne Pagination, Rezept-POST ohne Idempotenz, Profiländerungen ohne Versionsvorbedingung) sind im Vertrag und im README ausdrücklich ausgewiesen.
 
 Wiki- und Issue-Veröffentlichung werden separat durch erneutes Lesen verglichen und in [publication.json](../api/publication.json) protokolliert.
+
+## Nachtrag: vereinfachter lokaler Start am 10.12.2026
+
+`docker compose up -d --build` wurde mit der neuen Standarddatei `compose.yaml` tatsächlich ausgeführt. Backend und benachbarter Frontend-Checkout wurden gebaut und gestartet. `http://localhost:5080/health` und die Weiterleitung unter `http://localhost:4200/health` lieferten jeweils `200` mit `status=ok`; `/login` lieferte `200` mit der Angular-Anwendung. Das erstmalige Benutzer-Bootstrap bleibt ein ausdrücklicher interaktiver Schritt; bei diesem Start wurde kein Benutzerkonto vorgegeben und keine Anmeldung behauptet.
+
+Projektname und lokales Volume bleiben `recipoke-classroom` / `recipoke-classroom_coursework_data`, entsprechend der bisherigen Kursstartbefehle. Die bisherige HTTPS-Konfiguration liegt jetzt in `compose.production.yaml`; ihre Konfiguration wurde validiert, aber keine Produktionsinstanz gestartet. Benutzerdefinierte frühere Produktions-Projektnamen müssen weiterhin mit `-p` angegeben werden. Der isolierte Backend-Gesamttest verwendet unverändert `compose.classroom.yaml`.
